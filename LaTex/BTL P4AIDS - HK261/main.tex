@@ -1,0 +1,60 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% DOCUMENT START (abbreviations & symbols)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[a4paper]{article}
+\input{format/library}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+% TITLE PAGE
+\input{format/coverpage}
+\clearpage
+\pagenumbering{roman}
+\pagestyle{fancy}
+
+% % LOI MO DAU
+\input{format/loimodau.tex}
+
+% TABLE OF CONTENT
+\clearpage
+\tableofcontents
+
+\clearpage
+\phantomsection
+\listoffigures
+
+\clearpage
+\phantomsection
+\listoftables
+\pagenumbering{arabic}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% CONTENT, INCLUDE HERE 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
+\input{sections/01_loimodau}
+\clearpage
+\input{sections/02_xacdinhbaitoan}
+\clearpage
+\input{sections/03_motabangdulieu}
+\newpage
+\input{sections/04_cosolythuyet}
+\newpage
+\input{sections/05_kientructhucnghiem}
+\newpage
+\input{sections/06_preprocessingfe.tex}
+\newpage
+\input{sections/07_trainvatuning}
+\newpage
+\input{sections/08_ketquavahanche}
+\newpage
+\input{sections/09_ketluan}
+\newpage
+\input{sections/10_phuluc}
+\newpage
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% REFERENCES
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
+\phantomsection\addcontentsline{toc}{section}{Tài liệu tham khảo}
+\bibliographystyle{IEEEtran}
+\bibliography{format/ref}
+\end{document}

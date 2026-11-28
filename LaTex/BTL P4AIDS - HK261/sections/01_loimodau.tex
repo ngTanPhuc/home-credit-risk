@@ -1,0 +1,61 @@
+\section{Giới thiệu}
+\label{sec:intro}
+
+\subsection{Bối cảnh}
+Trong lĩnh vực tài chính, đánh giá rủi ro tín dụng giúp tổ chức cho vay nhận diện những khách hàng có khả năng gặp khó khăn trong việc thanh toán khoản vay. Việc khai thác dữ liệu khách hàng và áp dụng các phương pháp học máy có thể hỗ trợ quá trình đánh giá này một cách nhất quán và hiệu quả hơn.
+
+Bài báo cáo xây dựng một pipeline chấm điểm rủi ro tín dụng trên bộ dữ liệu
+Home Credit Default Risk (307.511 hồ sơ vay, tỷ lệ vỡ nợ 8,07\%), sử dụng
+gradient-boosted decision trees (\textbf{LightGBM}, \textbf{XGBoost}, \textbf{CatBoost}) trên bảy bảng dữ liệu quan hệ. Mục tiêu là dự đoán $P(\text{TARGET}=1 \mid x)$ và lượng hoá đóng góp của từng nhóm feature, chiến lược cân bằng lớp và chiến lược tuning.
+
+Dataset được freeze trước khi huấn luyện: một split ngẫu nhiên
+80/20 (hold-out 61.503 hồ sơ, seed 2026) và 5-fold stratified CV (seed 42)
+trên 180 predictor theo một schema contract cố định; hold-out chỉ được đọc
+một lần duy nhất ở bước đánh giá cuối.
+
+Các hạn chế được nêu rõ: split ngẫu nhiên thay vì theo thời gian, không có
+feature cửa sổ thời gian (\texttt{WIN\_}), một model seed duy nhất, và chưa
+có kiểm định ý nghĩa thống kê giữa các mô hình.
+
+\subsection{Câu hỏi nghiên cứu}
+Báo cáo xem xét bốn câu hỏi nghiên cứu (RQ) thông qua các thí nghiệm E1--E7. E1 là mốc tham chiếu chung; bảng ánh xạ dưới đây nêu các đầu ra dự kiến cho từng RQ. Bảng~\ref{tab:experiments} và Bảng~\ref{tab:rq-map} tóm tắt mối liên hệ giữa các thí nghiệm, câu hỏi và phần trình bày kết quả.
+
+\begin{table}[htbp]
+\centering
+\caption{Danh sách các thí nghiệm}
+\label{tab:experiments}
+\small
+\begin{tabular}{p{0.10\linewidth}p{0.58\linewidth}p{0.50\linewidth}}
+\hline
+\textbf{Mã} & \textbf{Thí nghiệm} \\
+\hline
+E1 & Baseline: LightGBM (và LR tùy chọn) với default params, chỉ dùng bảng chính \\
+E2 & Feature-engineering ablation: thêm lần lượt từng nhóm feature \\
+E3 & Xử lý mất cân bằng lớp: none, class weight, undersampling, SMOTE (chỉ trong từng fold) \\
+E4 & Chiến lược tuning: default so với Optuna TPE; AUC theo số trial \\
+E5 & So sánh mô hình trên tập feature đầy đủ đã tuned \\
+E6 & Calibration: trước và sau Platt / isotonic \\
+E7 & Giải thích mô hình và mức độ đồng thuận giữa các mô hình \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Ánh xạ câu hỏi nghiên cứu với các thí nghiệm}
+\label{tab:rq-map}
+\small
+\begin{tabular}{p{0.10\linewidth}p{0.30\linewidth}p{0.12\linewidth}p{0.31\linewidth}}
+\hline
+\textbf{Câu hỏi} & \textbf{Nội dung} & \textbf{Thí nghiệm} & \textbf{Bảng/hình kết quả} \\
+\hline
+RQ1 & Đóng góp của các nhóm đặc trưng & E2 & \shortstack{\texttt{tab:ablation} \\ \texttt{fig:ablation}} \\
+RQ2 & So sánh mô hình và hiệu chuẩn xác suất & E5--E6 & \shortstack{\texttt{fig:e5-roc-pr} \\ \texttt{fig:e6-reliability} \\ \texttt{fig:holdout-reliability}} \\
+RQ3 & Ảnh hưởng của cân bằng lớp và tuning & E3--E4 & \shortstack{\texttt{tab:imbalance} \\ \texttt{tab:tuning} \\ \texttt{fig:optuna}} \\
+RQ4 & Mức độ đồng thuận về đặc trưng & E7 & \shortstack{\texttt{fig:e7-shap-summary} \\ \texttt{fig:e7-shap-dependence} \\ \texttt{fig:e7-shap-waterfall}} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Đóng góp}
+Báo cáo xây dựng một quy trình thí nghiệm để khảo sát ba mô hình gradient boosting trên bài toán rủi ro tín dụng; so sánh các Feature Engineering, phương án cân bằng lớp và quy trình tuning; đồng thời tổ chức kết quả theo bốn câu hỏi nghiên cứu để hỗ trợ việc diễn giải và tái lập.

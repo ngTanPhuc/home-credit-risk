@@ -1,0 +1,124 @@
+\section{Kiến trúc thực nghiệm}
+\label{sec:method}
+
+\subsection{Tổng quan kiến trúc thực nghiệm}
+\label{subsec:exp-arch}
+Sau khi dữ liệu được xử lý và đóng gói cố định ở chuẩn \texttt{datasets\_v1} (246.008 quan sát trong tập development \texttt{train.parquet} chia sẵn 5-fold stratified CV với \texttt{split\_seed = 42}, và 61.503 quan sát trong tập hold-out \texttt{val.parquet} được khóa hoàn toàn), toàn bộ quy trình thực nghiệm của giai đoạn mô hình hóa được thiết kế thành chuỗi bảy thí nghiệm tuần tự từ E1 đến E7. Nguyên tắc xuyên suốt là kiểm soát chặt chẽ yếu tố thay đổi: tại mỗi bước chỉ thay đổi một trục thử nghiệm trên cùng bộ fold, cùng thước đo đánh giá và mọi phép biến đổi có học tham số (mã hóa biến phân loại, cân bằng lớp, chọn trọng số ensemble, hiệu chuẩn xác suất) đều chỉ được fit trên phần dữ liệu huấn luyện (hoặc dự đoán out-of-fold - OOF) của các fold còn lại.
+
+\begin{table}[htbp]
+\centering
+\caption{Tóm tắt luồng thực nghiệm tuần tự từ E1 đến E7}
+\label{tab:exp-pipeline}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{
+    >{\raggedright\arraybackslash}p{0.07\linewidth}
+    >{\raggedright\arraybackslash}p{0.20\linewidth}
+    >{\raggedright\arraybackslash}p{0.23\linewidth}
+    >{\raggedright\arraybackslash}p{0.18\linewidth}
+    >{\raggedright\arraybackslash}p{0.20\linewidth}
+}
+\hline
+\textbf{Mã} & \textbf{Tập biến} & \textbf{Mô hình / Thành phần} & \textbf{Cấu hình chính} & \textbf{Quyết định chuyển tiếp} \\
+\hline
+E1 & \texttt{main} (120 biến) & LightGBM & Tham số mặc định, seed 42 & Mốc tham chiếu baseline \\
+E2 & 7 mức cộng dồn (120--180 biến) & LightGBM & Tham số mặc định, seed 42 & Chọn \texttt{plus\_installments} (180 biến) \\
+E3 & \texttt{plus\_installments} & LightGBM & 4 biến thể cân bằng lớp, seed 42 & Chọn \texttt{class\_weight}; bắt buộc E6 \\
+E4 & \texttt{plus\_installments} & LightGBM, XGBoost, CatBoost & Optuna TPE (40 trial/mô hình), \texttt{class\_weight} & Lưu \texttt{final\_params} và \texttt{fixed\_iterations} \\
+E5 & \texttt{plus\_installments} & 3 GBDT + 2 ensemble & Refit 3 seed (42, 43, 44), kiểm định DeLong & Giữ OOF cho E6 \\
+E6 & \texttt{plus\_installments} & 5 nhánh $\times$ 3 calibrator & Cross-fitted Platt, Isotonic trên OOF & Chốt \texttt{stacking + isotonic} cho hold-out \\
+E7 & \texttt{plus\_installments} & LightGBM + 3 GBDT (E5) & TreeSHAP (10.000 mẫu hold-out) + Spearman/Jaccard & Giải thích mô hình và đồng thuận biến \\
+\hline
+\end{tabular}
+\end{table}
+
+Trong giai đoạn E1, mô hình LightGBM mặc định được huấn luyện trên 120 biến gốc của bảng chính. Bước E2 thực hiện ablation cộng dồn từng nhóm biến; kể từ E3 đến E7, toàn bộ thí nghiệm đều sử dụng tập 180 biến đầy đủ (\texttt{plus\_installments}). Tương tự, chiến lược cân bằng lớp tốt nhất từ E3 (\texttt{class\_weight}) được giữ cố định cho E4--E7, và bộ siêu tham số tối ưu từ E4 được dùng để huấn luyện lại ở E5, hiệu chuẩn ở E6, đánh giá một lần duy nhất trên hold-out và giải thích ở E7 (Bảng~\ref{tab:exp-pipeline}).
+
+\subsection{Ba mô hình}
+\label{subsec:three-models}
+Báo cáo khảo sát ba mô hình GBDT gồm \textbf{LightGBM}, \textbf{XGBoost} và \textbf{CatBoost} thông qua một giao diện thống nhất (\texttt{BaseModel}). Thiết kế này bảo đảm cả ba mô hình nhận cùng phân chia fold, cùng vector trọng số mẫu \texttt{sample\_weight} và thực hiện mọi bước xử lý biến phân loại bên trong hàm \texttt{fit} của từng fold để loại trừ rò rỉ dữ liệu từ tập validation:
+\begin{itemize}
+    \item \textbf{LightGBM:} Sử dụng hàm mục tiêu \texttt{binary} với thiết lập tái lập (\texttt{deterministic = true}, \texttt{force\_col\_wise = true}). Mô hình tiếp nhận trực tiếp giá trị thiếu (NaN) ở biến số và xử lý biến phân loại ở dạng \texttt{category} tự nhiên; từ điển hạng mục được học duy nhất từ phần training của từng fold.
+    \item \textbf{XGBoost:} Sử dụng \texttt{tree\_method = hist} và \texttt{objective = binary:logistic}. Thay vì dùng cơ chế phân loại thử nghiệm, mô hình áp dụng \textbf{out-of-fold target encoding} ngay bên trong \texttt{fit} của từng fold training bằng kỹ thuật nested 5-fold stratified với hệ số làm mịn \texttt{smoothing = 10.0}. Khi dự đoán trên tập validation hoặc test, các hạng mục được ánh xạ bằng thống kê toàn fold training, còn hạng mục lạ hoặc thiếu rơi về xác suất tiên nghiệm (prior) của fold đó.
+    \item \textbf{CatBoost:} Sử dụng \texttt{loss\_function = Logloss} và khai thác trực tiếp cơ chế xử lý biến phân loại tự nhiên (ordered target statistics). Vì CatBoost không chấp nhận NaN ở cột phân loại, các giá trị thiếu ở 16 biến phân loại được gán thành nhãn tường minh \texttt{\_\_MISSING\_\_}, trong khi NaN ở biến số được giữ nguyên cho mô hình tự xử lý.
+\end{itemize}
+
+\subsection{Feature Ablation}
+\label{subsec:ablation}
+Thí nghiệm E2 trả lời câu hỏi RQ1 về mức đóng góp của các nhóm biến kỹ thuật và dữ liệu từ bảng phụ so với bảng gốc. Toàn bộ 180 biến đã được hợp nhất trong \texttt{train.parquet} theo hợp đồng \texttt{datasets\_v1}; bộ chạy ablation lần lượt cắt và nạp cộng dồn bảy tập biến theo thứ tự cố định:
+\begin{enumerate}
+    \item \texttt{main} (120 biến): chỉ gồm nhóm \texttt{application\_original}, tái lập lại đúng thiết lập của E1.
+    \item \texttt{main\_plus\_ratios} (130 biến): thêm 10 biến tỷ lệ tài chính suy ra từ bảng chính (\texttt{application}).
+    \item \texttt{plus\_bureau} (147 biến): thêm 17 biến tổng hợp từ \texttt{bureau} và \texttt{bureau\_balance}.
+    \item \texttt{plus\_previous} (157 biến): thêm 10 biến từ \texttt{previous\_application}.
+    \item \texttt{plus\_pos} (163 biến): thêm 6 biến từ \texttt{POS\_CASH\_balance}.
+    \item \texttt{plus\_credit\_card} (171 biến): thêm 8 biến từ \texttt{credit\_card\_balance}.
+    \item \texttt{plus\_installments} (180 biến): thêm 9 biến từ \texttt{installments\_payments}.
+\end{enumerate}
+
+Tại cả bảy bước, mô hình đều dùng LightGBM với tham số mặc định, \texttt{seed = 42}, không cân bằng lớp và đánh giá trên cùng 5 fold. Mức đóng góp của từng nhóm được đo bằng chênh lệch ROC-AUC trung bình so với tập liền trước (\texttt{delta\_auc\_vs\_previous}). Lưu ý rằng đây là phần tăng cộng dồn theo thứ tự nạp nhóm, không phải mức đóng góp biên độc lập khi loại từng nhóm riêng lẻ (leave-one-group-out). Tập \texttt{plus\_installments} (180 biến) sau đó được cố định làm đầu vào cho toàn bộ các thí nghiệm E3--E7.
+
+\subsection{Cân bằng lớp}
+\label{subsec:imbalance}
+Thí nghiệm E3 (RQ3) đánh giá tác động của việc xử lý mất cân bằng lớp trên tập 180 biến \texttt{plus\_installments} với LightGBM mặc định (\texttt{seed = 42}). Mỗi phương pháp được cài đặt thành một đối tượng \texttt{fit\_resample} khởi tạo mới trong từng fold và chỉ áp dụng lên phần training (196.806 hoặc 196.807 dòng), giữ nguyên hoàn toàn phần validation (49.202 hoặc 49.201 dòng):
+\begin{itemize}
+    \item \texttt{none} (đối chứng): huấn luyện nguyên bản trên 100\% dữ liệu fold training, không thay đổi trọng số hay số lượng mẫu.
+    \item \texttt{class\_weight}: giữ nguyên dữ liệu gốc và gán trọng số từng dòng dương bằng tỷ số \texttt{n\_negative / n\_positive} trong fold training (tương đương \texttt{scale\_pos\_weight}), còn dòng âm có trọng số 1,0.
+    \item \texttt{undersample}: sử dụng \texttt{RandomUnderSampler} với \texttt{sampling\_strategy = 0.5} và \texttt{random\_state = 42}, giảm ngẫu nhiên lớp đa số để tỷ lệ thiểu số/đa số đạt 1:2 (còn 47.664 dòng/fold).
+    \item \texttt{smotenc}: sử dụng \texttt{SMOTENC} trên 16 biến phân loại theo contract (\texttt{sampling\_strategy = 0.5}, \texttt{k\_neighbors = 5}, \texttt{random\_state = 42}), nâng kích thước tập huấn luyện lên 271.377--271.378 dòng/fold. Do SMOTENC không hỗ trợ NaN, giá trị thiếu được điền bằng median (biến số) và mode (biến phân loại) chỉ trên fold training trước khi sinh mẫu; tập validation vẫn giữ nguyên missing gốc.
+\end{itemize}
+
+Biến thể có ROC-AUC cao nhất là \texttt{class\_weight} (0,77920 so với 0,77836 của \texttt{none}), nên được chọn làm cấu hình tiêu chuẩn cho E4--E7. Tuy nhiên, vì trọng số lớp làm dịch chuyển mạnh thang xác suất dự đoán, bước hiệu chuẩn ở E6 trở thành yêu cầu bắt buộc.
+
+\subsection{Tuning}
+\label{subsec:tuning}
+Thí nghiệm E4 sử dụng \textbf{Optuna} với bộ lấy mẫu \textbf{TPE} (\texttt{sampler\_seed = 42}) và bộ cắt tỉa \textbf{MedianPruner} (\texttt{n\_startup\_trials = 10}, \texttt{n\_warmup\_steps = 1}) để tối đa hóa ROC-AUC trung bình 5 fold cho cả ba mô hình trên tập \texttt{plus\_installments} với cấu hình \texttt{class\_weight}. Ngân sách tìm kiếm là \textbf{40 trial cho mỗi mô hình} (tổng 120 trial, lưu trữ bền vững trong SQLite). Mỗi trial dùng trần 2.000 vòng lặp kết hợp \texttt{early\_stopping\_rounds = 100} theo từng fold validation, đồng thời chạy đối chứng nhánh \texttt{default} trên cùng bộ fold.
+
+\begin{table}[htbp]
+\centering
+\caption{Không gian tìm kiếm siêu tham số bằng Optuna TPE trong E4}
+\label{tab:tuning-space}
+\small
+\begin{tabular}{p{0.14\linewidth}p{0.76\linewidth}}
+\hline
+\textbf{Mô hình} & \textbf{Không gian tìm kiếm (với trần \texttt{n\_estimators}/\texttt{iterations} = 2.000)} \\
+\hline
+LightGBM & \texttt{num\_leaves} $\in [15, 255]$ (log), \texttt{learning\_rate} $\in [0{,}01; 0{,}3]$ (log), \texttt{min\_child\_samples} $\in [5, 100]$, \texttt{subsample} $\in [0{,}6; 1{,}0]$, \texttt{colsample\_bytree} $\in [0{,}6; 1{,}0]$, \texttt{reg\_alpha} $\in [10^{-8}, 10]$ (log), \texttt{reg\_lambda} $\in [10^{-8}, 10]$ (log) \\
+XGBoost & \texttt{max\_depth} $\in [3, 10]$, \texttt{learning\_rate} $\in [0{,}01; 0{,}3]$ (log), \texttt{min\_child\_weight} $\in [1, 50]$ (log), \texttt{subsample} $\in [0{,}6; 1{,}0]$, \texttt{colsample\_bytree} $\in [0{,}6; 1{,}0]$, \texttt{reg\_alpha} $\in [10^{-8}, 10]$ (log), \texttt{reg\_lambda} $\in [10^{-8}, 10]$ (log) \\
+CatBoost & \texttt{depth} $\in [4, 10]$, \texttt{learning\_rate} $\in [0{,}01; 0{,}3]$ (log), \texttt{l2\_leaf\_reg} $\in [10^{-3}, 30]$ (log), \texttt{bagging\_temperature} $\in [0, 1]$, \texttt{border\_count} $\in [64, 255]$ \\
+\hline
+\end{tabular}
+\end{table}
+
+Để chuyển sang E5 mà không cần tập validation hay early stopping, số vòng lặp tối ưu từ E4 được chuẩn hóa theo quy ước chỉ số của từng thư viện (1-based đối với LightGBM, 0-based đối với XGBoost và CatBoost) thành \texttt{fixed\_iterations} (lần lượt là 2.000, 1.998 và 2.000 vòng) và đóng gói cùng bộ siêu tham số tốt nhất thành \texttt{final\_params}.
+
+\subsection{Ensemble}
+\label{subsec:ensemble}
+Trong thí nghiệm E5 (RQ2), cả ba mô hình đã tinh chỉnh được huấn luyện lại từ đầu bằng \texttt{final\_params} và \texttt{class\_weight} qua \textbf{3 seed} độc lập (42, 43, 44) trên cùng 5 fold. Hiệu năng được báo cáo theo giá trị trung bình $\pm$ độ lệch chuẩn qua các seed, đồng thời thực hiện kiểm định cặp \textbf{DeLong} (thuật toán Sun \& Xu) trên vector dự đoán OOF gộp của từng seed.
+
+Từ ba cột xác suất OOF của LightGBM, XGBoost và CatBoost, hai phương pháp ensemble được xây dựng theo cơ chế \textbf{cross-fitted} hoàn toàn (trọng số hoặc meta-learner của fold $k$ chỉ được fit trên OOF của 4 fold còn lại rồi áp dụng lên fold $k$):
+\begin{itemize}
+    \item \textbf{Weighted average (\texttt{weighted\_average}):} Tìm kiếm lưới toàn cục trên đơn hình (simplex) 3 chiều với bước nhảy \texttt{0,05} (231 tổ hợp trọng số không âm có tổng bằng 1) để tối thiểu hóa \textbf{log loss}.
+    \item \textbf{Stacking (\texttt{stacking}):} Huấn luyện mô hình tổng hợp \textbf{Logistic Regression} trên ba cột xác suất đầu ra của các mô hình cơ sở.
+\end{itemize}
+
+\subsection{Calibration và đánh giá trên Hold-out}
+\label{subsec:calibration}
+Thí nghiệm E6 đánh giá hiệu chuẩn xác suất trực tiếp trên các dự đoán OOF của E5 (không huấn luyện lại mô hình) trên cả năm nhánh (\texttt{LightGBM}, \texttt{XGBoost}, \texttt{CatBoost}, \texttt{weighted\_average}, \texttt{stacking}) theo quy trình cross-fitted: bộ hiệu chuẩn của fold $k$ được fit trên 4 fold còn lại (196.806 dòng) và áp dụng lên fold $k$. So sánh được thực hiện giữa ba biến thể gồm \texttt{none} (giữ nguyên xác suất thô) và hai phương pháp hậu xử lý đơn điệu:
+
+\subsubsection{Platt scaling}
+Áp dụng hồi quy logistic không điều chuẩn ($C = 10^6$) trên biến đổi $\text{logit}(p) = \log\frac{p}{1 - p}$ của xác suất đầu ra thô (sau khi chặn biên $\epsilon = 10^{-6}$). Phương pháp này giả định ánh xạ hiệu chuẩn có dạng hàm sigmoid đơn điệu với hai tham số dịch và co giãn.
+
+\subsubsection{Isotonic regression}
+Sử dụng hồi quy đơn điệu phi tham số (\texttt{IsotonicRegression}, giới hạn đầu ra trong $[0, 1]$) để học một hàm bậc thang không giảm từ xác suất thô sang xác suất hiệu chuẩn. Cả Platt scaling và Isotonic regression đều bảo toàn thứ tự xếp hạng (trừ trường hợp đồng hạng trên bậc thang của Isotonic) và được đánh giá qua Brier score, log loss, ECE (15 bins) cùng reliability diagram.
+
+Sau khi chọn được cặp tối ưu \texttt{stacking + isotonic} (seed 42) từ E6, quy trình kiểm định cuối cùng (\texttt{holdout.py --confirm-final}) huấn luyện lại ba mô hình cơ sở trên toàn bộ 246.008 dòng development, fit meta-learner và bộ hiệu chuẩn trên toàn bộ OOF development, rồi đánh giá \textbf{một lần duy nhất} trên 61.503 dòng tập hold-out để xuất kết quả kiểm định cuối và đối chiếu độ chênh lệch CV--hold-out.
+
+\subsection{Giải thích mô hình}
+% TODO: RQ4, TreeSHAP, Spearman/Jaccard
+% \label{subsec:explain}
+% Thí nghiệm E7 (RQ4) phân tích khả năng diễn giải ở hai cấp độ trên tập 180 biến:
+% \begin{itemize}
+%     \item \textbf{Giải thích toàn cục và cục bộ bằng TreeSHAP:} Mô hình LightGBM đã tinh chỉnh (\texttt{class\_weight}, seed 42) được huấn luyện trên toàn bộ 246.008 dòng development và tính giá trị Shapley chính xác trên mẫu tất định gồm 10.000 quan sát từ tập biến hold-out (tuyệt đối không đọc nhãn \texttt{TARGET}). Lưu ý rằng E7 giải thích thành viên LightGBM thay vì nhánh \texttt{stacking} cuối cùng, vì meta-learner chỉ nhận đầu vào là ba xác suất nên không quy trực tiếp giá trị SHAP về từng biến gốc. Từ ma trận SHAP thu được, báo cáo rút ra tầm quan trọng toàn cục ($\text{mean}|\text{SHAP}|$ và tỷ trọng tín hiệu theo nhóm), biểu đồ phụ thuộc đơn điệu và biểu đồ waterfall kèm 5 reason codes cho hai quan sát đại diện (được duyệt và bị từ chối ở ngưỡng 0,5).
+%     \item \textbf{Đo mức độ đồng thuận liên mô hình:} Từ bảng độ quan trọng dựa trên cây (gain importance trung bình 5 fold của E5, seed 42) của LightGBM, XGBoost và CatBoost, báo cáo tính tương quan hạng \textbf{Spearman} trên toàn bộ 180 biến và chỉ số \textbf{Jaccard} trên các tập top-$k$ với $k \in \{10, 20, 50, 100\}$ để kiểm tra tính nhất quán của thứ hạng biến giữa các thuật toán.
+% \end{itemize}

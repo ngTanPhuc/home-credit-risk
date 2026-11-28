@@ -1,0 +1,607 @@
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% % DOCUMENT CLASS & BASIC LAYOUT
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \usepackage[paperheight=29.7cm,paperwidth=21cm,
+%             right=2cm,left=2cm,top=2cm,bottom=3cm]{geometry}
+% \usepackage[utf8]{inputenc}
+% \usepackage[T5]{fontenc}               % Tiếng Việt
+% \usepackage[fontsize=11pt]{scrextend}  % Font size 11pt
+% \usepackage{setspace}                  % Giãn dòng
+% \renewcommand{\baselinestretch}{1}
+% \setlength{\parindent}{1cm}
+% \setlength{\emergencystretch}{3em}
+% \usepackage{tikz}
+% \usetikzlibrary{calc}
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% % MATHEMATICS
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \usepackage{amsmath,amssymb,bm}
+% \DeclareMathOperator{\arccot}{arccot}
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% % TABLES & FIGURES
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \usepackage{graphicx,epsfig,rotating}
+% \usepackage{array,multirow,tabularx}
+% \usepackage{booktabs}
+% \usepackage{subcaption}
+% \usepackage{diagbox}
+% \usepackage[font=bf]{caption}
+% \renewcommand{\figurename}{\bfseries Hình}
+% \renewcommand{\tablename}{\bfseries Bảng}
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% % TEXT FORMATTING
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \usepackage{indentfirst}
+% \usepackage{enumitem}
+% \setitemize{itemsep=0pt,leftmargin=2cm,topsep=3pt}
+% \usepackage{multicol}
+% \usepackage{anyfontsize}
+% \usepackage{xfrac}
+% \usepackage{titlesec}
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% % CODE LISTINGS
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \usepackage{xcolor,listings}
+% \definecolor{codegreen}{rgb}{0,0.6,0}
+% \definecolor{codegray}{rgb}{0.5,0.5,0.5}
+% \definecolor{codepurple}{rgb}{0.58,0,0.82}
+% \definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+% \lstdefinestyle{CStyle}{
+%   backgroundcolor=\color{backcolour},
+%   commentstyle=\color{codegreen},
+%   keywordstyle=\color{magenta},
+%   numberstyle=\tiny\color{codegray},
+%   stringstyle=\color{codepurple},
+%   basicstyle=\ttfamily\footnotesize,
+%   breaklines=true, breakatwhitespace=false,
+%   captionpos=b, keepspaces=true,
+%   numbers=left, numbersep=5pt,
+%   showspaces=false, showstringspaces=false, showtabs=false,
+%   tabsize=2
+% }
+
+% % Định nghĩa tiếng Việt cho listings
+% \lstset{literate=%
+% % Vần a
+% {á}{{\'a}}1
+% {à}{{\`a}}1
+% {ạ}{{\d a}}1
+% {ả}{{\h a}}1
+% {ã}{{\~ a}}1
+% %
+% {Á}{{\'A}}1
+% {À}{{\`A}}1
+% {Ạ}{{\d A}}1
+% {Ả}{{\h A}}1
+% {Ã}{{\~ A}}1
+% %
+% % Vần ă
+% {ă}{{\u a}}1
+% {ắ}{{\'\abreve }}1
+% {ằ}{{\`\abreve }}1
+% {ặ}{{\d \abreve }}1
+% {ẳ}{{\h \abreve }}1
+% {ẵ}{{\~\abreve }}1
+% %
+% {Ă}{{\u A}}1
+% {Ắ}{{\'\ABREVE }}1
+% {Ằ}{{\`\ABREVE }}1
+% {Ặ}{{\d \ABREVE }}1
+% {Ẳ}{{\h \ABREVE }}1
+% {Ẵ}{{\~\ABREVE }}1
+% %
+% % Vần â
+% {â}{{\^ a}}1
+% {ấ}{{\'\acircumflex }}1
+% {ầ}{{\`\acircumflex }}1
+% {ậ}{{\d \acircumflex }}1
+% {ẩ}{{\h \acircumflex }}1
+% {ẫ}{{\~\acircumflex }}1
+% %
+% {Â}{{\^ A}}1
+% {Ấ}{{\'\ACIRCUMFLEX }}1
+% {Ầ}{{\`\ACIRCUMFLEX }}1
+% {Ậ}{{\d \ACIRCUMFLEX }}1
+% {Ẩ}{{\h \ACIRCUMFLEX }}1
+% {Ẫ}{{\~\ACIRCUMFLEX }}1
+% %
+% % Vần đ
+% {đ}{{\dj }}1
+% {Đ}{{\DJ }}1
+% %
+% % Vần e
+% {é}{{\'e}}1
+% {è}{{\`e}}1
+% {ẹ}{{\d e}}1
+% {ẻ}{{\h e}}1
+% {ẽ}{{\~ e}}1
+% %
+% {É}{{\'E}}1
+% {È}{{\`E}}1
+% {Ẹ}{{\d E}}1
+% {Ẻ}{{\h E}}1
+% {Ẽ}{{\~ E}}1
+% %
+% % Vần ê
+% {ê}{{\^e}}1
+% {ế}{{\'\ecircumflex }}1
+% {ề}{{\`\ecircumflex }}1
+% {ệ}{{\d \ecircumflex }}1
+% {ể}{{\h \ecircumflex }}1
+% {ễ}{{\~\ecircumflex }}1
+% %
+% {Ê}{{\^E}}1
+% {Ế}{{\'\ECIRCUMFLEX }}1
+% {Ề}{{\`\ECIRCUMFLEX }}1
+% {Ệ}{{\d \ECIRCUMFLEX }}1
+% {Ể}{{\h \ECIRCUMFLEX }}1
+% {Ễ}{{\~\ECIRCUMFLEX }}1
+% %
+% % Vần i
+% {í}{{\'i}}1
+% {ì}{{\`\i }}1
+% {ị}{{\d i}}1
+% {ỉ}{{\h i}}1
+% {ĩ}{{\~\i }}1
+% %
+% {Í}{{\'I}}1
+% {Ì}{{\`I}}1
+% {Ị}{{\d I}}1
+% {Ỉ}{{\h I}}1
+% {Ĩ}{{\~I}}1
+% %
+% % Vần o
+% {ó}{{\'o}}1
+% {ò}{{\`o}}1
+% {ọ}{{\d o}}1
+% {ỏ}{{\h o}}1
+% {õ}{{\~o}}1
+% %
+% {Ó}{{\'O}}1
+% {Ò}{{\`O}}1
+% {Ọ}{{\d O}}1
+% {Ỏ}{{\h O}}1
+% {Õ}{{\~O}}1
+% %
+% % Vần ô
+% {ô}{{\^o}}1
+% {ố}{{\'\ocircumflex }}1
+% {ồ}{{\`\ocircumflex }}1
+% {ộ}{{\d \ocircumflex }}1
+% {ổ}{{\h \ocircumflex }}1
+% {ỗ}{{\~\ocircumflex }}1
+% %
+% {Ô}{{\^O}}1
+% {Ố}{{\'\OCIRCUMFLEX }}1
+% {Ồ}{{\`\OCIRCUMFLEX }}1
+% {Ộ}{{\d \OCIRCUMFLEX }}1
+% {Ổ}{{\h \OCIRCUMFLEX }}1
+% {Ỗ}{{\~\OCIRCUMFLEX }}1
+% %
+% % Vần ơ
+% {ơ}{{\ohorn }}1
+% {ớ}{{\'\ohorn }}1
+% {ờ}{{\`\ohorn }}1
+% {ợ}{{\d \ohorn }}1
+% {ở}{{\h \ohorn }}1
+% {ỡ}{{\~\ohorn }}1
+% %
+% {Ơ}{{\OHORN }}1
+% {Ớ}{{\'\OHORN }}1
+% {Ờ}{{\`\OHORN }}1
+% {Ợ}{{\d \OHORN }}1
+% {Ở}{{\h \OHORN }}1
+% {Ỡ}{{\~\OHORN }}1
+% %
+% % Vần u
+% {ú}{{\'u}}1
+% {ù}{{\`u}}1
+% {ụ}{{\d u}}1
+% {ủ}{{\h u}}1
+% {ũ}{{\~u}}1
+% %
+% {Ú}{{\'U}}1
+% {Ù}{{\`U}}1
+% {Ụ}{{\d U}}1
+% {Ủ}{{\h U}}1
+% {Ũ}{{\~U}}1
+% %
+% % Vần ư
+% {ư}{{\uhorn }}1
+% {ứ}{{\'\uhorn }}1
+% {ừ}{{\`\uhorn }}1
+% {ự}{{\d \uhorn }}1
+% {ử}{{\h \uhorn }}1
+% {ữ}{{\~\uhorn }}1
+% %
+% {Ư}{{\UHORN }}1
+% {Ứ}{{\'\UHORN }}1
+% {Ừ}{{\`\UHORN }}1
+% {Ự}{{\d \UHORN }}1
+% {Ử}{{\h \UHORN }}1
+% {Ữ}{{\~\UHORN }}1
+% %
+% % Vần y
+% {ý}{{\'y}}1
+% {ỳ}{{\`y}}1
+% {ỵ}{{\d y}}1
+% {ỷ}{{\h y}}1
+% {ỹ}{{\~y}}1
+% %
+% {Ý}{{\'Y}}1
+% {Ỳ}{{\`Y}}1
+% {Ỵ}{{\d Y}}1
+% {Ỷ}{{\h Y}}1
+% {Ỹ}{{\~Y}}1
+% }
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% % ALGORITHMS
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \usepackage[lined,boxed,commentsnumbered]{algorithm2e}
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% % APPENDIX & EXTRA
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \usepackage{appendix,verbatim,hhline}
+% \usepackage{tikz}
+% \usepackage{lastpage}
+% \usepackage{float}
+% \usepackage{xurl}
+% \usepackage[colorlinks]{hyperref}
+% \hypersetup{urlcolor=blue,linkcolor=black,citecolor=black,colorlinks=true}
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% % HEADER & FOOTER
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \usepackage{fancyhdr}
+% \pagestyle{fancy}
+% \fancyhead{}
+% \setlength{\headheight}{40pt}
+% \fancyhead[L]{
+%   \begin{tabular}{rl}
+%     \begin{picture}(25,15)(0,0)
+%       \put(0,-8){\includegraphics[width=8mm, height=8mm]{format/HCMUT logo.png}}
+%     \end{picture} &
+%     \begin{tabular}{l}
+%       \textbf{\ttfamily Trường Đại Học Bách Khoa}\\
+%       \textbf{\ttfamily Khoa Khoa học và Kỹ thuật Máy tính}
+%     \end{tabular}
+%   \end{tabular}
+% }
+% \fancyhead[R]{}
+% \fancyfoot{} 
+% \fancyfoot[L]{\scriptsize \ttfamily Lập trình cho TTNT và KHDL (CO3135)}
+% \fancyfoot[R]{\scriptsize \ttfamily Trang {\thepage}/\pageref{LastPage}}
+% \renewcommand{\headrulewidth}{0.3pt}
+% \renewcommand{\footrulewidth}{0.3pt}
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% % SECTION DEPTH SETTINGS
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \setcounter{secnumdepth}{4}
+% \setcounter{tocdepth}{4}
+% \makeatletter
+% \newcounter{subsubsubsection}[subsubsection]
+% \renewcommand\thesubsubsubsection{\thesubsubsection.\@alph\c@subsubsubsection}
+% \newcommand\subsubsubsection{\@startsection{subsubsubsection}{4}{\z@}%
+%   {-3.25ex\@plus -1ex \@minus -.2ex}%
+%   {1.5ex \@plus .2ex}%
+%   {\normalfont\normalsize\bfseries}}
+% \newcommand*\l@subsubsubsection{\@dottedtocline{3}{10.0em}{4.1em}}
+% \makeatother
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% % VIETNAMESE CAPTIONS & TOC NAMES
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \AtBeginDocument{\renewcommand{\listfigurename}{Danh mục hình vẽ}}
+% \AtBeginDocument{\renewcommand{\listtablename}{Danh mục bảng biểu}}
+% \AtBeginDocument{\renewcommand*\contentsname{Mục lục}}
+% \AtBeginDocument{\renewcommand*\refname{Tài liệu tham khảo}}
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% % GLOSSARIES (abbreviations & symbols)
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \usepackage[
+%   sort=none, abbreviations, symbols,
+%   stylemods, style=list,
+%   nogroupskip, nonumberlist, nomain
+% ]{glossaries-extra}
+% \setabbreviationstyle{long-short}
+% \newabbreviation{ode}{ODE}{(First-Order) Ordinary Differential Equation}
+% \newabbreviation{ivp}{IVP}{Initial-Value Problem}
+% \newabbreviation{lte}{LTE}{Local Truncation Error}
+% \newabbreviation{ds}{DS}{Dynamical System}
+% \newabbreviation{fig}{Fig.}{Figure}
+% \newabbreviation{tab}{Tab.}{Table}
+% \newabbreviation{sys}{Sys.}{System of Equations}
+% \newabbreviation{eq}{Eq.}{Equation}
+% \newabbreviation{eg}{e.g.}{For Example}
+% \newabbreviation{ie}{i.e.}{That Is}
+% \glsxtrnewsymbol[description = {Set of natural numbers}]{natural}{\ensuremath{\mathbb{N}}}
+% \glsxtrnewsymbol[description = {Set of real numbers}]{real}{\ensuremath{\mathbb{R}}}
+% \glsxtrnewsymbol[description = {Set of positive real numbers}]{real_positive}{\ensuremath{\mathbb{R}^+}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 1. ENCODING, FONTS & LANGUAGE
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}               % Hỗ trợ tiếng Việt
+\usepackage{mathptmx}                  % Font Times New Roman
+\usepackage[fontsize=13pt]{scrextend}  % Hỗ trợ chỉnh size chữ linh hoạt
+\usepackage{anyfontsize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 2. PAGE LAYOUT & SPACING
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage[paperheight=29.7cm,paperwidth=21cm,
+            right=2cm,left=2cm,top=2cm,bottom=3cm]{geometry}
+\usepackage{setspace}
+\renewcommand{\baselinestretch}{1.5}   % Giãn dòng 1.5
+\usepackage{indentfirst}               % Thụt lầu dòng đoạn đầu tiên
+\setlength{\parindent}{1cm}
+\setlength{\emergencystretch}{2em}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 3. MATH & SCIENCE PACKAGES
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{amsmath, amssymb, bm, latexsym}
+\usepackage{xfrac}
+\DeclareMathOperator{\arccot}{arccot}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 4. GRAPHICS, TABLES & FLOATS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{graphicx, epsfig, rotating}
+\usepackage{array, tabularx, longtable, multirow, booktabs, hhline}
+\usepackage{subcaption, caption}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows, backgrounds, calc}
+
+% Đổi tên Caption sang tiếng Việt
+\renewcommand{\figurename}{\bfseries Hình}
+\renewcommand{\tablename}{\bfseries Bảng}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 5. LISTS (ENUMERATE, ITEMIZE)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{enumerate, enumitem}
+% Cấu hình khoảng cách cho list
+\setlist[itemize,enumerate]{itemsep=0pt, parsep=0pt, topsep=3pt}
+% Ký hiệu danh sách không thứ tự
+\renewcommand{\labelitemi}{-}
+\renewcommand{\labelitemii}{+}
+\renewcommand{\labelitemiii}{$\circ$}
+% Ký hiệu danh sách có thứ tự
+\renewcommand{\labelenumi}{\bf \arabic{enumi}.}
+\renewcommand{\labelenumii}{\bf \alph{enumii}.}
+\renewcommand{\labelenumiii}{\bf \roman{enumiii}.}
+
+% Định nghĩa kiểu danh sách mới
+\newlist{specialenum}{enumerate}{1}
+\setlist[specialenum]{label=\arabic*., left=0cm, itemsep=2pt, parsep=0pt}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 6. SECTIONING & TOC (MỤC LỤC)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{multicol}
+\usepackage{tocloft}
+\usepackage{titlesec}
+\usepackage{appendix, verbatim}
+
+% Định nghĩa tiếng Việt cho mục lục
+\AtBeginDocument{\renewcommand{\listfigurename}{Danh mục hình vẽ}}
+\AtBeginDocument{\renewcommand{\listtablename}{Danh mục bảng biểu}}
+\AtBeginDocument{\renewcommand*\contentsname{Mục lục}}
+\AtBeginDocument{\renewcommand*\refname{TÀI LIỆU THAM KHẢO}}
+
+% Khoảng cách & kiểu tiêu đề
+\titlespacing*{\section}{0pt}{10pt}{8pt}
+\titlespacing*{\subsection}{0pt}{0pt}{0pt}
+\titlespacing*{\subsubsection}{0pt}{0pt}{0pt}
+\titleformat{\section}{\normalfont\normalsize\bfseries\centering}{Chương \thesection.}{5pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{5pt}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection}{5pt}{}
+
+% Define \subsubsubsection
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{4}
+\makeatletter
+\newcounter{subsubsubsection}[subsubsection]
+\renewcommand\thesubsubsubsection{\thesubsubsection.\@arabic\c@subsubsubsection}
+\newcommand\subsubsubsection{\@startsection{subsubsubsection}{4}{\z@}%
+  {-3.25ex \@plus -1ex \@minus -.2ex}%
+  {1.5ex \@plus .2ex}%
+  {\normalfont\normalsize\bfseries}}
+\newcommand*\l@subsubsubsection{\@dottedtocline{3}{10.0em}{4.1em}}
+\makeatother
+
+% Căn lề mục lục
+\cftsetindents{section}{0cm}{1cm}
+\cftsetindents{subsection}{0cm}{1cm}
+\cftsetindents{subsubsection}{0cm}{1.5cm}
+\setlength{\cftbeforesecskip}{0.5ex}
+\setlength{\cftbeforefigskip}{0.5ex}
+\cftsetindents{figure}{0cm}{1cm}
+\cftsetindents{table}{0cm}{1cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 7. ALGORITHMS & CODE LISTINGS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage[lined,boxed,commentsnumbered]{algorithm2e}
+\usepackage{algpseudocode}
+\floatstyle{ruled}
+\newfloat{algorithm}{hbt}{alg}
+\floatname{algorithm}{Algorithm}
+
+\usepackage{xcolor, listings}
+% Bảng màu
+\definecolor{myBlue}{HTML}{f0f8ff}
+\definecolor{myGreen}{HTML}{2e8b57}
+\definecolor{bkBlue}{HTML}{030391}
+\definecolor{codegreen}{rgb}{0,0.5,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.95}
+
+\renewcommand{\lstlistingname}{Mã nguồn}
+\captionsetup[lstlisting]{labelformat=empty}
+
+% Hỗ trợ tiếng Việt trong mã nguồn
+\lstset{literate=%
+{á}{{\'a}}1 {à}{{\`a}}1 {ạ}{{\d a}}1 {ả}{{\h a}}1 {ã}{{\~ a}}1
+{Á}{{\'A}}1 {À}{{\`A}}1 {Ạ}{{\d A}}1 {Ả}{{\h A}}1 {Ã}{{\~ A}}1
+{ă}{{\u a}}1 {ắ}{{\'\abreve }}1 {ằ}{{\`\abreve }}1 {ặ}{{\d \abreve }}1 {ẳ}{{\h \abreve }}1 {ẵ}{{\~\abreve }}1
+{Ă}{{\u A}}1 {Ắ}{{\'\ABREVE }}1 {Ằ}{{\`\ABREVE }}1 {Ặ}{{\d \ABREVE }}1 {Ẳ}{{\h \ABREVE }}1 {Ẵ}{{\~\ABREVE }}1
+{â}{{\^ a}}1 {ấ}{{\'\acircumflex }}1 {ầ}{{\`\acircumflex }}1 {ậ}{{\d \acircumflex }}1 {ẩ}{{\h \acircumflex }}1 {ẫ}{{\~\acircumflex }}1
+{Â}{{\^ A}}1 {Ấ}{{\'\ACIRCUMFLEX }}1 {Ầ}{{\`\ACIRCUMFLEX }}1 {Ậ}{{\d \ACIRCUMFLEX }}1 {Ẩ}{{\h \ACIRCUMFLEX }}1 {Ẫ}{{\~\ACIRCUMFLEX }}1
+{đ}{{\dj }}1 {Đ}{{\DJ }}1
+{é}{{\'e}}1 {è}{{\`e}}1 {ẹ}{{\d e}}1 {ẻ}{{\h e}}1 {ẽ}{{\~ e}}1
+{É}{{\'E}}1 {È}{{\`E}}1 {Ẹ}{{\d E}}1 {Ẻ}{{\h E}}1 {Ẽ}{{\~ E}}1
+{ê}{{\^e}}1 {ế}{{\'\ecircumflex }}1 {ề}{{\`\ecircumflex }}1 {ệ}{{\d \ecircumflex }}1 {ể}{{\h \ecircumflex }}1 {ễ}{{\~\ecircumflex }}1
+{Ê}{{\^E}}1 {Ế}{{\'\ECIRCUMFLEX }}1 {Ề}{{\`\ECIRCUMFLEX }}1 {Ệ}{{\d \ECIRCUMFLEX }}1 {Ể}{{\h \ECIRCUMFLEX }}1 {Ễ}{{\~\ECIRCUMFLEX }}1
+{í}{{\'i}}1 {ì}{{\`\i }}1 {ị}{{\d i}}1 {ỉ}{{\h i}}1 {ĩ}{{\~\i }}1
+{Í}{{\'I}}1 {Ì}{{\`I}}1 {Ị}{{\d I}}1 {Ỉ}{{\h I}}1 {Ĩ}{{\~I}}1
+{ó}{{\'o}}1 {ò}{{\`o}}1 {ọ}{{\d o}}1 {ỏ}{{\h o}}1 {õ}{{\~o}}1
+{Ó}{{\'O}}1 {Ò}{{\`O}}1 {Ọ}{{\d O}}1 {Ỏ}{{\h O}}1 {Õ}{{\~O}}1
+{ô}{{\^o}}1 {ố}{{\'\ocircumflex }}1 {ồ}{{\`\ocircumflex }}1 {ộ}{{\d \ocircumflex }}1 {ổ}{{\h \ocircumflex }}1 {ỗ}{{\~\ocircumflex }}1
+{Ô}{{\^O}}1 {Ố}{{\'\OCIRCUMFLEX }}1 {Ồ}{{\`\OCIRCUMFLEX }}1 {Ộ}{{\d \OCIRCUMFLEX }}1 {Ổ}{{\h \OCIRCUMFLEX }}1 {Ỗ}{{\~\OCIRCUMFLEX }}1
+{ơ}{{\ohorn }}1 {ớ}{{\'\ohorn }}1 {ờ}{{\`\ohorn }}1 {ợ}{{\d \ohorn }}1 {ở}{{\h \ohorn }}1 {ỡ}{{\~\ohorn }}1
+{Ơ}{{\OHORN }}1 {Ớ}{{\'\OHORN }}1 {Ờ}{{\`\OHORN }}1 {Ợ}{{\d \OHORN }}1 {Ở}{{\h \OHORN }}1 {Ỡ}{{\~\OHORN }}1
+{ú}{{\'u}}1 {ù}{{\`u}}1 {ụ}{{\d u}}1 {ủ}{{\h u}}1 {ũ}{{\~u}}1
+{Ú}{{\'U}}1 {Ù}{{\`U}}1 {Ụ}{{\d U}}1 {Ủ}{{\h U}}1 {Ũ}{{\~U}}1
+{ư}{{\uhorn }}1 {ứ}{{\'\uhorn }}1 {ừ}{{\`\uhorn }}1 {ự}{{\d \uhorn }}1 {ử}{{\h \uhorn }}1 {ữ}{{\~\uhorn }}1
+{Ư}{{\UHORN }}1 {Ứ}{{\'\UHORN }}1 {Ừ}{{\`\UHORN }}1 {Ự}{{\d \UHORN }}1 {Ử}{{\h \UHORN }}1 {Ữ}{{\~\UHORN }}1
+{ý}{{\'y}}1 {ỳ}{{\`y}}1 {ỵ}{{\d y}}1 {ỷ}{{\h y}}1 {ỹ}{{\~y}}1
+{Ý}{{\'Y}}1 {Ỳ}{{\`Y}}1 {Ỵ}{{\d Y}}1 {Ỷ}{{\h Y}}1 {Ỹ}{{\~Y}}1
+}
+
+% Cấu hình ngôn ngữ C mặc định
+\lstset{
+    language=C,
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\footnotesize\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\fontsize{10}{12}\ttfamily,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+
+% Định nghĩa riêng cho SQL
+\lstdefinelanguage{SQL}{
+    keywords={SELECT, FROM, WHERE, INSERT, INTO, UPDATE, DELETE, CREATE, PROCEDURE, BEGIN, END, JOIN, ON, AS, ORDER, BY, GROUP, HAVING, IN, AND, OR, NOT},
+    sensitive=false,
+    comment=[l]{--},
+    morestring=[b]'
+}
+\lstdefinestyle{SQLStyle}{
+    language=SQL,
+    keywordstyle=\color{blue}\bfseries,
+    frame=single
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 8. CUSTOM COMMANDS, ENVIRONMENTS & PDF PAGES
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{pdfpages, pgffor}
+\newtheorem{theorem}{{\bf Theorem}}
+\newtheorem{property}{{\bf Property}}
+\newtheorem{proposition}{{\bf Proposition}}
+\newtheorem{corollary}[proposition]{{\bf Corollary}}
+\newtheorem{lemma}[proposition]{{\bf Lemma}}
+
+\newcommand{\fifteenpt}{\fontsize{15pt}{18pt}\selectfont}
+\newcommand{\eighteenpt}{\fontsize{18pt}{22pt}\selectfont}
+
+% Hàm in toàn bộ trang của 1 file PDF
+% Hàm in toàn bộ trang của 1 file PDF (đã fix lỗi đẩy trang)
+\newcommand{\printallpdf}[2]{%
+    \foreach \n in {1,...,#2}{%
+        \begin{center}
+            \includegraphics[page=\n, width=\textwidth, height=0.95\textheight, keepaspectratio]{#1}
+        \end{center}
+        \clearpage
+    }%
+}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 9. GLOSSARIES (Chữ viết tắt & Ký hiệu)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage[
+  sort=none, abbreviations, symbols,
+  stylemods, style=list,
+  nogroupskip, nonumberlist, nomain
+]{glossaries-extra}
+\setabbreviationstyle{long-short}
+\newabbreviation{ode}{ODE}{(First-Order) Ordinary Differential Equation}
+\newabbreviation{ivp}{IVP}{Initial-Value Problem}
+\newabbreviation{lte}{LTE}{Local Truncation Error}
+\newabbreviation{ds}{DS}{Dynamical System}
+\newabbreviation{fig}{Fig.}{Figure}
+\newabbreviation{tab}{Tab.}{Table}
+\newabbreviation{sys}{Sys.}{System of Equations}
+\newabbreviation{eq}{Eq.}{Equation}
+\newabbreviation{eg}{e.g.}{For Example}
+\newabbreviation{ie}{i.e.}{That Is}
+\glsxtrnewsymbol[description={Set of natural numbers}]{natural}{\ensuremath{\mathbb{N}}}
+\glsxtrnewsymbol[description={Set of real numbers}]{real}{\ensuremath{\mathbb{R}}}
+\glsxtrnewsymbol[description={Set of positive real numbers}]{real_positive}{\ensuremath{\mathbb{R}^+}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 10. HEADER, FOOTER & HYPERREF
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{lastpage}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhead{}
+\setlength{\headheight}{40pt}
+\fancyhead[L]{
+  \begin{tabular}{rl}
+    \begin{picture}(25,15)(0,0)
+      % Đổi lại link ảnh logo của bạn ở đây:
+      \put(0,-8){\includegraphics[width=8mm, height=8mm]{format/HCMUT logo.png}} 
+    \end{picture} &
+    \begin{tabular}{l}
+      Trường Đại học Bách Khoa - Đại học Quốc gia TP.HCM\\
+      Khoa Khoa học và Kỹ thuật Máy tính
+    \end{tabular}
+  \end{tabular}
+}
+\fancyhead[R]{}
+\fancyfoot{} 
+% Thay đổi text dưới này tùy bài báo cáo của bạn
+\fancyfoot[L]{\scriptsize Báo cáo Đồ án chuyên ngành (CO4029) - HK1 2026-2027}
+\fancyfoot[R]{\scriptsize Trang {\thepage}/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0.3pt}
+% Các trang mặc định dùng style plain, chẳng hạn trang đầu mục lục,
+% sẽ sử dụng cùng header/footer với style fancy.
+\makeatletter
+\let\ps@plain\ps@fancy
+\makeatother
+
+% Hyperref luôn nên để gần cuối preamble
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    urlcolor=blue,
+    linkcolor=black,
+    citecolor=black,
+    hypertexnames=false
+}
+
+\everymath{\color{black}}

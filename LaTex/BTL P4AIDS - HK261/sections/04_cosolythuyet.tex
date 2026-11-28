@@ -1,0 +1,27 @@
+\section{Cơ sở lý thuyết}
+\label{sec:related}
+
+\subsection{Chấm điểm tín dụng bằng gradient boosting}
+Trong bài toán chấm điểm tín dụng trên dữ liệu dạng bảng, các mô hình Gradient-Boosted Decision Trees (GBDT) như \textbf{XGBoost}~\cite{chen2016xgboost}, \textbf{LightGBM}~\cite{ke2017lightgbm} và \textbf{CatBoost}~\cite{prokhorenkova2018catboost} thường đạt hiệu năng vượt trội so với logistic regression truyền thống nhờ khả năng nắm bắt quan hệ phi tuyến, xử lý tự nhiên giá trị thiếu và kết hợp cả biến số lẫn biến phân loại. Trên thực tế, các hệ thống chấm điểm tín dụng hiện đại không chỉ dựa vào hồ sơ vay tại thời điểm nộp đơn mà còn khai thác dữ liệu lịch sử đa bảng từ các tổ chức tín dụng và giao dịch trước đó.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{images/home_credit_schema.jpg}
+\caption{Cấu trúc quan hệ giữa các bảng dữ liệu trong Home Credit Default Risk~\cite{kaggle_home_credit}\protect\footnotemark.}
+\label{fig:hc-schema}
+\end{figure}
+\footnotetext{Nguồn: \url{https://www.kaggle.com/competitions/home-credit-default-risk/data}}
+
+Như minh họa ở Hình~\ref{fig:hc-schema}, bộ dữ liệu Home Credit gồm bảng chính \texttt{application\_\{train|test\}.csv} liên kết một-nhiều với các bảng lịch sử (\texttt{bureau}, \texttt{previous\_application}) và dữ liệu hành vi theo kỳ (\texttt{bureau\_balance}, \texttt{POS\_CASH\_balance}, \texttt{installments\_payments}, \texttt{credit\_card\_balance}) thông qua \texttt{SK\_ID\_CURR}, \texttt{SK\_ID\_BUREAU} và \texttt{SK\_ID\_PREV}. Các thông tin từ những bảng phụ này cần được tổng hợp về cấp độ từng hồ sơ vay trước khi đưa vào mô hình. Khác với nhiều nghiên cứu chỉ đánh giá một mô hình đơn lẻ hoặc thay đổi tập biến theo từng thuật toán, báo cáo này so sánh trực tiếp cả ba họ GBDT (và ensemble của chúng) trên cùng một tập 180 biến cố định với cùng giao thức 5-fold CV.
+
+\subsection{Mất cân bằng lớp}
+Dữ liệu tín dụng thường có tỷ lệ vỡ nợ thấp (khoảng 8,07\% trong bộ dữ liệu này), khiến mô hình dễ thiên lệch về lớp đa số nếu không có cơ chế điều chỉnh. Các hướng xử lý phổ biến gồm nhóm phương pháp mức dữ liệu (như random undersampling hoặc oversampling tổng hợp \textbf{SMOTE} / \textbf{SMOTENC}~\cite{chawla2002smote}) và nhóm phương pháp mức thuật toán thông qua trọng số lớp (\texttt{class\_weight} / \texttt{scale\_pos\_weight}). Trong báo cáo này, bốn biến thể (\texttt{none}, \texttt{class\_weight}, \texttt{undersample}, \texttt{smotenc}) sẽ được thử nghiệm có kiểm soát trong phạm vi từng fold ở thí nghiệm E3, nhằm lựa chọn phương án phù hợp trước khi tối ưu siêu tham số và hiệu chuẩn xác suất ở các bước sau.
+
+\subsection{Calibration}
+Trong đánh giá rủi ro tín dụng, mô hình không chỉ cần xếp hạng đúng khách hàng rủi ro cao và thấp (đo bằng ROC-AUC hay KS), mà xác suất dự đoán $P(\text{TARGET}=1 \mid x)$ còn phải phản ánh đúng tần suất vỡ nợ thực nghiệm để phục vụ ước lượng tổn thất và đặt ngưỡng quyết định. Hai kỹ thuật hiệu chuẩn hậu xử lý phổ biến là \textbf{Platt scaling}~\cite{platt1999probabilistic} (hiệu chuẩn tham số dạng logistic trên đầu ra mô hình) và \textbf{Isotonic regression}~\cite{zadrozny2002transforming} (hiệu chuẩn phi tham số đơn điệu). Báo cáo đánh giá chất lượng xác suất trước và sau calibration bằng Brier score, log loss, Expected Calibration Error (ECE) và reliability diagram trên dữ liệu out-of-fold (OOF) theo cơ chế cross-fitted.
+
+\subsection{Giải thích mô hình}
+Tính minh bạch và khả năng giải thích là yêu cầu bắt buộc trong bài toán tín dụng, vừa để kiểm chứng hành vi mô hình ở mức toàn cục, vừa để cung cấp lý do từ chối/chấp thuận ở mức từng hồ sơ (reason codes). Bên cạnh độ quan trọng dựa trên cây (gain importance), báo cáo sử dụng \textbf{TreeSHAP}~\cite{lundberg2020treeshap} nhằm bảo đảm tính cộng tính chính xác giữa giá trị kỳ vọng nền và đóng góp của từng biến trên thang log-odds. Ngoài việc giải thích mô hình đơn lẻ, báo cáo còn kiểm tra mức độ đồng thuận về biến quan trọng giữa LightGBM, XGBoost và CatBoost thông qua tương quan hạng Spearman và chỉ số Jaccard trên top-$k$ biến.
+
+\subsection{Metrics}
+% TODO: Định nghĩa các metric chính/phụ, hướng tối ưu và cách tính khoảng/độ biến thiên nếu có.
