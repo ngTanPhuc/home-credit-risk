@@ -1,7 +1,0 @@
-\contentsline {figure}{\numberline {1}{\ignorespaces Lược đồ quan hệ phân cấp giữa các bảng trong bộ dữ liệu Home Credit Default Risk}}{17}{figure.caption.57}%
-\contentsline {figure}{\numberline {2}{\ignorespaces So sánh độ bao phủ hồ sơ vay của các bảng lịch sử trên tập huấn luyện và tập kiểm thử}}{32}{figure.caption.109}%
-\contentsline {figure}{\numberline {3}{\ignorespaces Cấu trúc quan hệ giữa các bảng dữ liệu trong Home Credit Default Risk~\cite {homecredit2018_dataset}\footnotemark .}}{37}{figure.caption.117}%
-\contentsline {figure}{\numberline {4}{\ignorespaces Lịch sử tối ưu Optuna trong E4}}{50}{figure.caption.154}%
-\contentsline {figure}{\numberline {5}{\ignorespaces Đường cong ROC và Precision-Recall của các mô hình trong E5}}{51}{figure.caption.157}%
-\contentsline {figure}{\numberline {6}{\ignorespaces Biểu đồ reliability trước và sau calibration trên OOF trong E6}}{52}{figure.caption.159}%
-\contentsline {figure}{\numberline {7}{\ignorespaces Biểu đồ reliability của mô hình đã chốt trên tập hold-out}}{53}{figure.caption.162}%
