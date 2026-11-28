@@ -276,7 +276,7 @@
 % \fancyhead[R]{}
 % \fancyfoot{} 
 % \fancyfoot[L]{\scriptsize \ttfamily Lập trình cho TTNT và KHDL (CO3135)}
-% \fancyfoot[R]{\scriptsize \ttfamily Trang {\thepage}/\pageref{LastPage}}
+% \fancyfoot[R]{\scriptsize \ttfamily Trang {\thepage}/\pageref*{LastPage}}
 % \renewcommand{\headrulewidth}{0.3pt}
 % \renewcommand{\footrulewidth}{0.3pt}
 
@@ -362,6 +362,7 @@
 \usepackage{float}
 \usepackage{tikz}
 \usetikzlibrary{arrows, backgrounds, calc}
+\usepackage{eso-pic}
 
 % Đổi tên Caption sang tiếng Việt
 \renewcommand{\figurename}{\bfseries Hình}
@@ -573,7 +574,7 @@
   \begin{tabular}{rl}
     \begin{picture}(25,15)(0,0)
       % Đổi lại link ảnh logo của bạn ở đây:
-      \put(0,-8){\includegraphics[width=8mm, height=8mm]{format/HCMUT logo.png}} 
+      \put(0,-8){\includegraphics[width=8mm, height=8mm]{format/HCMUT Logo.png}} 
     \end{picture} &
     \begin{tabular}{l}
       Trường Đại học Bách Khoa - Đại học Quốc gia TP.HCM\\
@@ -585,7 +586,7 @@
 \fancyfoot{} 
 % Thay đổi text dưới này tùy bài báo cáo của bạn
 \fancyfoot[L]{\scriptsize Báo cáo Đồ án chuyên ngành (CO4029) - HK1 2026-2027}
-\fancyfoot[R]{\scriptsize Trang {\thepage}/\pageref{LastPage}}
+\fancyfoot[R]{\scriptsize Trang {\thepage}/\pageref*{LastPage}}
 \renewcommand{\headrulewidth}{0.3pt}
 \renewcommand{\footrulewidth}{0.3pt}
 % Các trang mặc định dùng style plain, chẳng hạn trang đầu mục lục,

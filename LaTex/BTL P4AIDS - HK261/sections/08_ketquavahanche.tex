@@ -1,319 +1,51 @@
-\section{Kết quả}
+\section{Kết quả và hạn chế}
 \label{sec:results}
 
-\subsection{Mốc tham chiếu (E1)}
-\label{subsec:e1}
-Thí nghiệm E1 thiết lập mốc tham chiếu ban đầu bằng mô hình LightGBM với tham số mặc định (\texttt{seed = 42}), huấn luyện trên tập \texttt{main} gồm 120 biến gốc của bảng chính và đánh giá qua 5-fold stratified CV trên 246.008 quan sát của tập development (tỷ lệ vỡ nợ 8,073\%). Toàn bộ 61.503 quan sát của tập hold-out được giữ khóa.
+\subsection{Kết quả đánh giá trên tập kiểm thử Kaggle}
+\label{subsec:kaggle-test}
+Sau khi hoàn tất kiểm định một lần duy nhất trên tập hold-out ở Mục~\ref{subsec:train-e6}, mô hình đã chốt được sử dụng để chấm điểm tập test (\texttt{test.parquet}) và nộp lên hệ thống Kaggle Home Credit Default Risk nhằm kiểm chứng khả năng tổng quát hóa ngoài mẫu trên dữ liệu độc lập hoàn toàn với quá trình phát triển.
 
-\begin{table}[htbp]
-\centering
-\caption{Kết quả cross-validation theo từng fold và trung bình của mốc tham chiếu E1}
-\label{tab:e1-baseline}
-\small
-\begin{tabular}{lrrrrrr}
-\hline
-\textbf{Fold} & \textbf{ROC-AUC} & \textbf{Gini} & \textbf{KS} & \textbf{PR-AUC} & \textbf{Brier} & \textbf{ECE} \\
-\hline
-Fold 0 & 0,75889 & 0,51778 & 0,3850 & 0,2396 & 0,0679 & 0,0047 \\
-Fold 1 & 0,75012 & 0,50024 & 0,3658 & 0,2327 & 0,0684 & 0,0042 \\
-Fold 2 & 0,75076 & 0,50151 & 0,3752 & 0,2311 & 0,0685 & 0,0057 \\
-Fold 3 & 0,75462 & 0,50924 & 0,3810 & 0,2436 & 0,0679 & 0,0043 \\
-Fold 4 & 0,75668 & 0,51335 & 0,3935 & 0,2439 & 0,0678 & 0,0041 \\
-\hline
-\textbf{Mean $\pm$ std} & \textbf{0,75421 $\pm$ 0,00337} & 0,50843 & 0,38012 & 0,23816 & 0,06810 & 0,00462 \\
-\hline
-\end{tabular}
-\end{table}
-
-Như thể hiện ở Bảng~\ref{tab:e1-baseline}, mô hình baseline đạt ROC-AUC trung bình \textbf{0,75421 $\pm$ 0,00337} (dao động trong khoảng 0,75012--0,75889 giữa các fold), Gini 0,50843, KS 0,38012 và PR-AUC 0,23816 (gấp gần ba lần mốc ngẫu nhiên 0,08073). Ở khía cạnh xác suất, LightGBM mặc định cho Brier score 0,06810 (tốt hơn mốc dự đoán hằng số 0,07421) và ECE 0,00462 trên 15 bins, với xác suất dự đoán trung bình OOF là 0,08058 gần như trùng khớp tỷ lệ vỡ nợ thực tế 0,08073. Tuy nhiên, tại ngưỡng mặc định 0,5, mô hình chỉ đạt recall 0,0201 (precision 0,5510, F1 0,0387), trong khi vùng ngưỡng 0,1--0,2 đạt F1 cao hơn rõ rệt (khoảng 0,285). Các biến dẫn đầu theo gain importance là \texttt{EXT\_SOURCE\_3}, \texttt{EXT\_SOURCE\_2}, \texttt{ORGANIZATION\_TYPE} và \texttt{EXT\_SOURCE\_1}; có 11/120 biến có độ quan trọng bằng 0. Thời gian chạy toàn bộ 5 fold chỉ mất 12,0 giây với đỉnh bộ nhớ 2.030 MB.
-
-\subsection{RQ1 - Đóng góp nhóm biến (E2)}
-\label{subsec:rq1}
-Thí nghiệm E2 kiểm định mức cải thiện hiệu năng khi bổ sung tuần tự từng nhóm biến kỹ thuật và dữ liệu từ năm bảng phụ trên cùng cấu hình LightGBM mặc định, cùng 5 fold và \texttt{seed = 42} như E1. Kết quả cộng dồn được tổng hợp trong Bảng~\ref{tab:ablation}.
-
-\begin{table}[htbp]
-\centering
-\caption{Kết quả ablation cộng dồn theo nhóm biến (E2, bảng B1)}
-\label{tab:ablation}
-\scriptsize
-\begin{tabular}{llrrrrrrr}
-\hline
-\textbf{Tập biến} & \textbf{Nhóm thêm} & \textbf{Số biến} & \textbf{ROC-AUC (mean $\pm$ std)} & \textbf{$\Delta$AUC} & \textbf{KS} & \textbf{PR-AUC} & \textbf{Brier} & \textbf{ECE} \\
-\hline
-\texttt{main} & \texttt{application\_original} & 120 & 0,75421 $\pm$ 0,00337 & - & 0,38012 & 0,23816 & 0,06810 & 0,00462 \\
-\texttt{main\_plus\_ratios} & \texttt{application} & 130 & 0,76056 $\pm$ 0,00273 & +0,00635 & 0,38922 & 0,24342 & 0,06778 & 0,00411 \\
-\texttt{plus\_bureau} & \texttt{bureau} & 147 & 0,76513 $\pm$ 0,00216 & +0,00457 & 0,39607 & 0,25228 & 0,06739 & 0,00348 \\
-\texttt{plus\_previous} & \texttt{previous} & 157 & 0,76820 $\pm$ 0,00137 & +0,00308 & 0,40163 & 0,25473 & 0,06721 & 0,00417 \\
-\texttt{plus\_pos} & \texttt{pos} & 163 & 0,77200 $\pm$ 0,00123 & +0,00380 & 0,40608 & 0,25844 & 0,06701 & 0,00442 \\
-\texttt{plus\_credit\_card} & \texttt{credit\_card} & 171 & 0,77593 $\pm$ 0,00181 & +0,00393 & 0,41438 & 0,26351 & 0,06674 & 0,00438 \\
-\texttt{plus\_installments} & \texttt{installments} & 180 & \textbf{0,77836 $\pm$ 0,00178} & +0,00243 & 0,41866 & 0,26805 & 0,06654 & 0,00434 \\
-\hline
-\end{tabular}
-\end{table}
-
-Kết quả trả lời rõ ràng cho \textbf{RQ1}: việc mở rộng từ 120 lên 180 biến giúp ROC-AUC tăng từ 0,75421 lên \textbf{0,77836}, tương ứng mức tăng tổng cộng \textbf{+0,02414 AUC} (+3,2\% tương đối), đồng thời làm giảm độ lệch chuẩn giữa các fold từ 0,00337 xuống 0,00178. Cả 30/30 phép so sánh theo từng fold (6 bước chuyển tiếp $\times$ 5 fold) đều ghi nhận mức tăng dương; KS tăng từ 0,38012 lên 0,41866, PR-AUC tăng từ 0,23816 lên 0,26805 và Brier giảm từ 0,06810 xuống 0,06654 trong khi ECE giữ ổn định quanh 0,0035--0,0046. Về mặt đóng góp tương đối theo thứ tự nạp cộng dồn, nhóm 10 biến tỷ lệ suy ra từ bảng chính tạo bước nhảy lớn nhất (+0,00635, chiếm khoảng 26\% tổng mức tăng), theo sau bởi nhóm dữ liệu ngoài mạnh nhất là \texttt{bureau} (+0,00457) và các nhóm lịch sử tín dụng nội bộ gồm \texttt{credit\_card} (+0,00393), \texttt{pos} (+0,00380), \texttt{previous} (+0,00308) và \texttt{installments} (+0,00243). Cần lưu ý rằng phạm vi kết luận của RQ1 chỉ giới hạn trong 180 biến của chuẩn \texttt{datasets\_v1} (không bao gồm nhóm biến cửa sổ thời gian \texttt{WIN\_}). Tập đầy đủ \texttt{plus\_installments} được chốt làm đầu vào cho toàn bộ các thí nghiệm E3--E7.
-
-\subsection{RQ3 - Cân bằng lớp (E3)}
-\label{subsec:rq3}
-Thí nghiệm E3 so sánh bốn biến thể xử lý mất cân bằng lớp trên tập 180 biến \texttt{plus\_installments} với LightGBM mặc định (\texttt{seed = 42}). Bảng~\ref{tab:imbalance} tổng hợp hiệu năng phân biệt, hiệu chuẩn và chi phí huấn luyện trung bình qua 5 fold.
-
-\begin{table}[htbp]
-\centering
-\caption{So sánh bốn biến thể xử lý mất cân bằng lớp (E3)}
-\label{tab:imbalance}
-\scriptsize
-\begin{tabular}{lrrrrrrrrr}
-\hline
-\textbf{Biến thể} & \textbf{Dòng fit/fold} & \textbf{ROC-AUC} & \textbf{$\Delta$AUC} & \textbf{KS} & \textbf{PR-AUC} & \textbf{Brier} & \textbf{ECE} & \textbf{F1@0,5} & \textbf{Fit (s/fold)} \\
-\hline
-\texttt{none} & 196.806 & 0,77836 $\pm$ 0,00178 & - & 0,41866 & 0,26805 & \textbf{0,06654} & \textbf{0,00434} & 0,0710 & 3,31 \\
-\texttt{class\_weight} & 196.806 & \textbf{0,77920 $\pm$ 0,00120} & +0,00084 & 0,42003 & 0,26893 & 0,17736 & 0,29946 & 0,2912 & 3,45 \\
-\texttt{undersample} & 47.664 & 0,77753 $\pm$ 0,00206 & -0,00083 & 0,41965 & 0,26539 & 0,11842 & 0,19753 & 0,3258 & 1,49 \\
-\texttt{smotenc} & 271.377 & 0,69120 $\pm$ 0,00960 & -0,08716 & 0,28358 & 0,15595 & 0,10348 & 0,12574 & 0,1969 & 45,64 \\
-\hline
-\end{tabular}
-\end{table}
-
-Kết quả cho thấy ba nhận định quan trọng về cân bằng lớp:
+\textbf{Quy trình tạo tệp dự đoán và cấu hình suy luận:}
 \begin{itemize}
-    \item \textbf{\texttt{class\_weight} đạt AUC cao nhất nhưng tương đương \texttt{none} về năng lực xếp hạng:} Mức tăng +0,00084 AUC (dương ở 4/5 fold, âm ở fold 3) nhỏ hơn độ lệch chuẩn giữa các fold (0,00178) và PR-AUC gần như không đổi (0,26805 so với 0,26893). Ngược lại, trọng số lớp đẩy xác suất dự đoán trung bình OOF lên 0,3802 (so với base rate 0,08073), khiến Brier tăng lên 0,17736 và ECE tăng vọt lên 0,29946.
-    \item \textbf{\texttt{undersample} giữ lại 24\% dữ liệu huấn luyện} (47.664 quan sát/fold) nhưng cũng chỉ hòa về xếp hạng (-0,00083 AUC) và làm lệch thang xác suất (ECE 0,19753). Điểm F1@0,5 cao hơn (0,3258) chỉ là hệ quả của việc dịch chuyển phân phối xác suất đầu ra, không phải cải thiện độ phân tách thực chất (so với \texttt{none} tại ngưỡng 0,2 đã đạt F1 0,3191).
-    \item \textbf{\texttt{smotenc} suy giảm mạnh trên cả 5/5 fold} (-0,08716 AUC, độ lệch fold tăng lên 0,00960) trong khi thời gian huấn luyện gấp 13,8 lần \texttt{none} (45,64 giây/fold) và đỉnh bộ nhớ đạt 5.821 MB. Sự suy giảm này là hiệu ứng cộng gộp giữa việc phải điền giá trị thiếu (chiếm 21,9\% ma trận dữ liệu huấn luyện) trước khi chạy SMOTENC và hiện tượng nhiễu khoảng cách kNN trong không gian 180 chiều.
+    \item Mô hình chốt: \texttt{stacking + isotonic} (\texttt{seed = 42}) trên tập 180 biến \texttt{plus\_installments} với \texttt{class\_weight} và bộ siêu tham số \texttt{final\_params} từ E4
+    \item Dữ liệu huấn luyện lại: toàn bộ 246.008 quan sát của tập development; bộ ghép \texttt{stacking} và bộ hiệu chuẩn \texttt{isotonic} chỉ khớp trên vector OOF của tập development
+    \item Nguyên tắc chống rò rỉ: không sử dụng bất kỳ quan sát nào của tập kiểm thử hay nhãn của tập hold-out trong quá trình huấn luyện lại, hiệu chuẩn hoặc lựa chọn mô hình
+    \item Đầu ra nộp Kaggle: tệp \texttt{submission\_holdout\_26-11-24.csv} gồm hai cột \texttt{SK\_ID\_CURR} và \texttt{TARGET} cho đủ 48.744 quan sát (đã kiểm tra không trùng định danh, không có giá trị thiếu và xác suất nằm trong đoạn $[0, 1]$)
 \end{itemize}
 
-Dựa trên kết quả này, \texttt{class\_weight} được chọn cho các thí nghiệm E4--E7, đồng thời bước hiệu chuẩn ở E6 trở thành bắt buộc trước khi sử dụng bất kỳ giá trị xác suất thô nào.
+\textbf{Kiểm tra phân phối xác suất dự đoán trên tập kiểm thử (48.744 quan sát):}
+\begin{itemize}
+    \item Xác suất dự đoán trung bình: \texttt{0,07448} (thấp hơn nhẹ $-0{,}00625$ so với tỷ lệ vỡ nợ nền \texttt{0,08073} của tập development)
+    \item Miền giá trị dự đoán: từ \texttt{0,00000} đến \texttt{0,71250}
+    \item Tỷ lệ hồ sơ vượt ngưỡng \texttt{0,2}: \texttt{8,76\%}; vượt ngưỡng \texttt{0,5}: \texttt{0,34\%}
+\end{itemize}
 
-\subsection{RQ3 - Tuning (E4)}
-\label{subsec:tuning}
-Thí nghiệm E4 đánh giá hiệu quả của Optuna TPE (40 trial/mô hình, tổng 120 trial, gồm 113 trial hoàn tất, 7 trial bị tỉa bởi MedianPruner và 0 trial lỗi) trên tập \texttt{plus\_installments} với cấu hình \texttt{class\_weight} và \texttt{seed = 42}. Toàn bộ quá trình chạy mất 47,85 giờ với đỉnh bộ nhớ 5,5 GB. Bảng~\ref{tab:tuning} đối chiếu kết quả giữa nhánh \texttt{default} và \texttt{tuned}.
+Mức xác suất trung bình \texttt{0,07448} nằm gần tỷ lệ nền \texttt{0,08073} của tập development cho thấy pipeline biến đổi dữ liệu và bộ hiệu chuẩn \texttt{isotonic} hoạt động nhất quán trên tập kiểm thử, không xuất hiện lỗi lệch định nghĩa biến hay sụp đổ thang xác suất; độ chênh $-0{,}63$ điểm phần trăm phản ánh mức dịch chuyển phân phối nhẹ giữa tập huấn luyện và tập kiểm thử. Tỷ lệ hồ sơ vượt ngưỡng 0,5 chỉ đạt 0,34\% tiếp tục củng cố nhận định ở Mục~\ref{subsec:train-e6} rằng ngưỡng mặc định 0,5 không phù hợp với tỷ lệ vỡ nợ nền khoảng 8\%, trong khi ngưỡng vận hành 0,2 đánh dấu khoảng 8,76\% hồ sơ rủi ro cao nhất.
+
+\textbf{Kết quả chấm điểm trên Kaggle Leaderboard (Bảng~\ref{tab:kaggle-comparison}, Hình~\ref{fig:kaggle-submission}):} Do hệ thống Kaggle chỉ đánh giá bài nộp bằng độ đo ROC-AUC trên nhãn ẩn (không công bố nhãn để tính Brier, ECE hay KS), bảng dưới đây đối chiếu trực tiếp ROC-AUC của cặp chốt \texttt{stacking + isotonic} xuyên suốt cả bốn tập đánh giá từ nội bộ đến độc lập.
 
 \begin{table}[htbp]
 \centering
-\caption{So sánh ROC-AUC trước và sau khi tối ưu siêu tham số bằng Optuna TPE (E4)}
-\label{tab:tuning}
+\caption{Đối chiếu ROC-AUC của mô hình chốt (\texttt{stacking + isotonic}) giữa CV, hold-out và tập kiểm thử Kaggle (48.744 quan sát)}
+\label{tab:kaggle-comparison}
 \small
-\begin{tabular}{lrrrrrrr}
+\begin{tabular}{llrrr}
 \hline
-\textbf{Mô hình} & \textbf{Default AUC} & \textbf{Tuned AUC} & \textbf{$\Delta$AUC} & \textbf{Std (5 fold)} & \textbf{Complete / Pruned} & \textbf{Vòng lặp chốt} & \textbf{Thời gian (giờ)} \\
+\textbf{Tập đánh giá} & \textbf{Phạm vi} & \textbf{ROC-AUC} & \textbf{$\Delta$ vs CV} & \textbf{$\Delta$ vs Hold-out} \\
 \hline
-LightGBM & 0,77920 & \textbf{0,78424} & +0,00504 & 0,00126 & 38 / 2 & 2.000 & 4,76 \\
-XGBoost & 0,77528 & \textbf{0,78717} & +0,01189 & 0,00136 & 38 / 2 & 1.998 & 17,49 \\
-CatBoost & 0,78259 & \textbf{0,78607} & +0,00348 & 0,00141 & 37 / 3 & 2.000 & 25,60 \\
-\hline
-\end{tabular}
-\end{table}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.85\linewidth]{images/E4_optuna_history.png}
-\caption{Lịch sử tối ưu Optuna trong E4}
-\label{fig:optuna}
-\end{figure}
-
-Nhánh LightGBM mặc định tái lập chính xác giá trị 0,77920 của E3, xác nhận tính nhất quán của khung thực nghiệm. Việc tuning đem lại cải thiện dương trên toàn bộ 15/15 fold của cả ba mô hình, trong đó XGBoost hưởng lợi lớn nhất (+0,01189 AUC) và CatBoost ít nhất (+0,00348 AUC nhưng tiêu tốn 54\% tổng thời gian chạy). Theo Hình~\ref{fig:optuna}, đường cong tối ưu bão hòa rất sớm: các mô hình đều tiến vào khoảng 0,001 so với giá trị tối ưu cuối cùng ngay từ trial 4 (LightGBM), trial 12 (CatBoost) và trial 26 (XGBoost), cho thấy ngân sách 20 trial đã đủ cho thực nghiệm thay vì cần tới 40 trial. Ngoài ra, phép đo kiểm tra dung lượng (capacity probe) trên LightGBM fold 0 cho thấy trần 2.000 vòng lặp nằm đúng đỉnh hiệu năng (0,78624 tại 2.000 vòng so với 0,78470 tại 4.000 vòng và 0,78144 tại 8.000 vòng); tuy nhiên chiều \texttt{subsample} của LightGBM không có tác dụng trong E4 do \texttt{subsample\_freq} mặc định bằng 0. Ở nhánh mặc định, cả ba mô hình vẫn bị lệch thang xác suất nặng do \texttt{class\_weight} (Brier 0,15385--0,17822, ECE 0,25484--0,30222).
-
-\subsection{RQ2 - So sánh mô hình và calibration (E5--E6)}
-\label{subsec:rq2}
-Trong thí nghiệm E5, ba mô hình được huấn luyện lại bằng \texttt{final\_params} qua ba seed (42, 43, 44) trên cùng 5 fold (tổng thời gian 50,7 phút cho 9 lượt chạy, đỉnh bộ nhớ 3,80 GB), kết hợp hai nhánh ensemble cross-fitted là \texttt{weighted\_average} và \texttt{stacking}. Bảng~\ref{tab:e5-b2} và Hình~\ref{fig:e5-roc-pr} trình bày kết quả tổng hợp trung bình $\pm$ độ lệch chuẩn qua 3 seed.
-
-\begin{table}[htbp]
-\centering
-\caption{So sánh hiệu năng đa seed trên tập development (E5, bảng B2)}
-\label{tab:e5-b2}
-\scriptsize
-\begin{tabular}{lrrrrrr}
-\hline
-\textbf{Nhánh mô hình} & \textbf{ROC-AUC} & \textbf{Gini} & \textbf{KS} & \textbf{PR-AUC} & \textbf{Brier} & \textbf{ECE} \\
-\hline
-LightGBM & 0,78413 $\pm$ 0,00014 & 0,56826 & 0,42918 & 0,27549 & 0,16601 & 0,28082 \\
-XGBoost & 0,78718 $\pm$ 0,00001 & 0,57435 & 0,43519 & 0,27827 & 0,17252 & 0,29170 \\
-CatBoost & 0,78615 $\pm$ 0,00006 & 0,57231 & 0,43311 & 0,27673 & 0,17529 & 0,29726 \\
-\texttt{weighted\_average} & 0,78413 $\pm$ 0,00014 & 0,56826 & 0,42918 & 0,27549 & 0,16601 & 0,28082 \\
-\texttt{stacking} & \textbf{0,78783 $\pm$ 0,00008} & \textbf{0,57565} & \textbf{0,43537} & \textbf{0,27937} & \textbf{0,06607} & \textbf{0,00561} \\
+5-fold CV (trung bình 3 seed) & 246.008 (OOF) & 0,78764 & -- & $-0{,}00044$ \\
+Hold-out nội bộ (đọc 1 lần) & 61.503 & 0,78808 & $+0{,}00044$ & -- \\
+Kaggle Public Leaderboard & Tập con công khai & 0,79269 & $+0{,}00505$ & $+0{,}00461$ \\
+\textbf{Kaggle Private Leaderboard} & \textbf{Tập con ẩn cuối} & \textbf{0,78620} & $-0{,}00144$ & $-0{,}00188$ \\
 \hline
 \end{tabular}
 \end{table}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.90\linewidth]{images/E5_roc_pr.png}
-\caption{Đường cong ROC và Precision-Recall của các mô hình trong E5}
-\label{fig:e5-roc-pr}
+\includegraphics[width=0.92\linewidth]{images/kaggle_submission.jpg}
+\caption{Kết quả chấm điểm bài nộp \texttt{submission\_holdout\_26-11-24.csv} trên Kaggle Home Credit Default Risk (Private Score: 0,78620; Public Score: 0,79269)}
+\label{fig:kaggle-submission}
 \end{figure}
 
-Trên tập CV, thứ hạng ổn định tuyệt đối qua cả ba seed với độ lệch chuẩn giữa các seed rất nhỏ ($\le 0,00014$): \textbf{XGBoost} dẫn đầu nhóm mô hình đơn (0,78718), tiếp theo là CatBoost (0,78615) và LightGBM (0,78413). Nhánh \texttt{weighted\_average} bị suy biến về đúng LightGBM (trọng số 1,0 ở mọi fold và mọi seed) vì ba mô hình có thứ hạng dự đoán tương quan rất cao (Spearman 0,968--0,979) nên tối thiểu hóa log loss trên đơn hình lồi chọn thành viên ít lệch thang nhất. Ngược lại, \texttt{stacking} đạt 0,78783 $\pm$ 0,00008, vượt XGBoost +0,00065 (có ý nghĩa thống kê theo kiểm định DeLong trên OOF với $p \in [1{,}4 \times 10^{-5}; 0{,}0020]$ ở cả 3 seed), đồng thời meta-learner logistic tự khôi phục phần lớn thang xác suất (Brier 0,06607, ECE 0,00561) mà chưa cần E6.
-
-\begin{table}[htbp]
-\centering
-\caption{Hiệu quả calibration cross-fitted trên OOF của E5 (E6, trung bình qua 3 seed)}
-\label{tab:e6-cal}
-\scriptsize
-\begin{tabular}{lrrrrrr}
-\hline
-\textbf{Nhánh mô hình} & \textbf{\texttt{none} Brier} & \textbf{\texttt{none} ECE} & \textbf{\texttt{platt} Brier} & \textbf{\texttt{platt} ECE} & \textbf{\texttt{isotonic} Brier} & \textbf{\texttt{isotonic} ECE} \\
-\hline
-LightGBM & 0,16601 & 0,28082 & 0,06615 & 0,00321 & 0,06616 & 0,00331 \\
-XGBoost & 0,17252 & 0,29170 & 0,06597 & 0,00359 & 0,06599 & 0,00347 \\
-CatBoost & 0,17529 & 0,29726 & 0,06605 & 0,00320 & 0,06608 & 0,00327 \\
-\texttt{weighted\_average} & 0,16601 & 0,28082 & 0,06615 & 0,00321 & 0,06616 & 0,00331 \\
-\texttt{stacking} & 0,06607 & 0,00561 & 0,06607 & 0,00565 & \textbf{0,06595} & \textbf{0,00331} \\
-\hline
-\end{tabular}
-\end{table}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.90\linewidth]{images/E6_reliability.png}
-\caption{Biểu đồ reliability trước và sau calibration trên OOF trong E6}
-\label{fig:e6-reliability}
-\end{figure}
-
-Thí nghiệm E6 (Bảng~\ref{tab:e6-cal}, Hình~\ref{fig:e6-reliability}) cho thấy cả Platt scaling và Isotonic regression đều xóa bỏ hoàn toàn sai lệch thang xác suất do \texttt{class\_weight} trên ba mô hình cơ sở, đưa Brier từ 0,166--0,175 xuống 0,0660--0,0662 và ECE từ 0,281--0,297 xuống 0,0032--0,0036 mà không làm thay đổi thứ hạng. Trên nhánh \texttt{stacking}, Platt scaling gần như không có tác dụng (vì meta-learner đã là logistic regression), trong khi \textbf{Isotonic regression} cải thiện đồng thời trên cả 3 seed, đưa Brier xuống \textbf{0,06595}, log loss xuống 0,23709 và ECE xuống \textbf{0,00331}. Đánh đổi của Isotonic là ánh xạ bậc thang có khoảng 100--130 mức rời rạc (97 mức khi fit trên toàn bộ OOF), làm ROC-AUC đọc trực tiếp giảm nhẹ khoảng 0,0002 do đồng hạng (khôi phục hoàn toàn khi phá đồng hạng bằng điểm thô). Từ kết quả này, cặp cấu hình cuối cùng được chốt là \textbf{\texttt{stacking + isotonic}} (seed 42).
-
-\begin{table}[htbp]
-\centering
-\caption{Kết quả kiểm định một lần duy nhất trên tập hold-out (61.503 quan sát, bảng B3)}
-\label{tab:b3-holdout}
-\scriptsize
-\begin{tabular}{llrrrrrrr}
-\hline
-\textbf{Nhánh mô hình} & \textbf{Calibrator} & \textbf{ROC-AUC} & \textbf{Gini} & \textbf{KS} & \textbf{PR-AUC} & \textbf{Brier} & \textbf{ECE} & \textbf{Log loss} \\
-\hline
-LightGBM & \texttt{none} & 0,78490 & 0,56981 & 0,43211 & 0,28029 & 0,16986 & 0,28715 & 0,51118 \\
-LightGBM & \texttt{isotonic} & 0,78489 & 0,56979 & 0,43046 & 0,27443 & 0,06599 & 0,00331 & 0,23759 \\
-XGBoost & \texttt{none} & 0,78810 & 0,57619 & 0,43546 & 0,28678 & 0,17570 & 0,29715 & 0,52637 \\
-XGBoost & \texttt{isotonic} & 0,78794 & 0,57588 & 0,43403 & 0,28109 & 0,06570 & 0,00329 & 0,23668 \\
-CatBoost & \texttt{none} & 0,78693 & 0,57385 & 0,43199 & 0,28353 & 0,17841 & 0,30229 & 0,53331 \\
-CatBoost & \texttt{isotonic} & 0,78679 & 0,57359 & 0,43152 & 0,27830 & 0,06579 & 0,00335 & 0,23700 \\
-\texttt{stacking} & \texttt{none} & 0,78822 & 0,57644 & 0,43592 & 0,28597 & 0,06590 & 0,00568 & 0,23695 \\
-\textbf{\texttt{stacking}} & \textbf{\texttt{isotonic} (final)} & \textbf{0,78808} & \textbf{0,57616} & \textbf{0,43345} & \textbf{0,28004} & \textbf{0,06572} & \textbf{0,00383} & \textbf{0,23666} \\
-\hline
-\end{tabular}
-\end{table}
-
-\begin{table}[htbp]
-\centering
-\caption{Kiểm định DeLong từng cặp trên tập hold-out (xác suất thô, bảng B4)}
-\label{tab:b4-delong}
-\small
-\begin{tabular}{llrrl}
-\hline
-\textbf{Mô hình A} & \textbf{Mô hình B} & \textbf{$\Delta$AUC (A $-$ B)} & \textbf{$p$-value} & \textbf{Ý nghĩa ($\alpha = 0{,}05$)} \\
-\hline
-\texttt{stacking} & XGBoost & +0,000124 & 0,7307 & Không \\
-\texttt{stacking} & CatBoost & +0,001294 & 0,0040 & Có \\
-\texttt{stacking} & LightGBM & +0,003317 & $9{,}96 \times 10^{-13}$ & Có \\
-XGBoost & CatBoost & +0,001170 & 0,0790 & Không \\
-XGBoost & LightGBM & +0,003194 & $6{,}06 \times 10^{-6}$ & Có \\
-CatBoost & LightGBM & +0,002023 & 0,0149 & Có \\
-\hline
-\end{tabular}
-\end{table}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.80\linewidth]{images/holdout_reliability.png}
-\caption{Biểu đồ reliability của mô hình đã chốt trên tập hold-out}
-\label{fig:holdout-reliability}
-\end{figure}
-
-Trên lần đánh giá duy nhất ở tập hold-out (61.503 quan sát, 4.965 nhãn dương; Bảng~\ref{tab:b3-holdout} và Hình~\ref{fig:holdout-reliability}), cặp chốt \texttt{stacking + isotonic} đạt ROC-AUC \textbf{0,78808}, Gini 0,57616, KS 0,43345, PR-AUC 0,28004, Brier 0,06572, ECE 0,00383 và log loss 0,23666. So sánh với CV, chênh lệch CV--hold-out rất nhỏ (+0,00044 AUC và -0,00023 Brier), chứng tỏ mô hình không bị overfit vào các fold CV. Tại ngưỡng vận hành 0,2, mô hình đạt F1 cao nhất là 0,3397 (precision 0,2991, recall 0,3932), trong khi ngưỡng 0,5 chỉ bắt được recall 0,0556. Tuy nhiên, kiểm định DeLong trên hold-out (Bảng~\ref{tab:b4-delong}) cho thấy \texttt{stacking} vượt rõ rệt LightGBM ($p = 9{,}96 \times 10^{-13}$) và CatBoost ($p = 0{,}0040$), nhưng \textbf{không vượt XGBoost có ý nghĩa thống kê} ($\Delta\text{AUC} = +0{,}000124$, $p = 0{,}7307$), tức ưu thế nhỏ của ensemble trên CV không tái lập trên hold-out. *(Ghi chú: \texttt{weighted\_average} tiếp tục trùng khớp với LightGBM trong B3 nên không lặp lại dòng riêng.)*
-
-\subsection{RQ4 - Giải thích mô hình và đồng thuận biến (E7)}
-% TODO: Xem lại
-
-% \label{subsec:rq4}
-% Phân tích SHAP trên mô hình LightGBM tinh chỉnh (mẫu 10.000 quan sát từ tập biến hold-out, không đọc nhãn) cho thấy tín hiệu dự đoán không phụ thuộc vào một biến đơn lẻ mà phân bổ trên khoảng 20 biến chủ lực: 14 biến hàng đầu chiếm 50\% tổng $|\text{SHAP}|$, top-20 chiếm 61,6\%, và có 20/180 biến có đóng góp SHAP bằng 0. Hình~\ref{fig:e7-shap-summary} và Bảng~\ref{tab:e7-shap-group} tóm tắt mức đóng góp theo từng nhóm biến.
-
-% \begin{table}[htbp]
-% \centering
-% \caption{Tỷ trọng tín hiệu SHAP toàn cục theo nhóm biến trên 10.000 quan sát hold-out (E7)}
-% \label{tab:e7-shap-group}
-% \small
-% \begin{tabular}{lrrl}
-% \hline
-% \textbf{Nhóm biến} & \textbf{Số biến} & \textbf{Tỷ trọng $|\text{SHAP}|$} & \textbf{Biến tiêu biểu trong nhóm} \\
-% \hline
-% \texttt{application\_original} & 120 & 43,13\% & \texttt{ORGANIZATION\_TYPE}, \texttt{CODE\_GENDER}, \texttt{EXT\_SOURCE\_3} \\
-% \texttt{application} (tỷ lệ) & 10 & 22,86\% & \texttt{APP\_EXT\_SOURCE\_MEAN} (11,62\%), \texttt{APP\_CREDIT\_ANNUITY\_RATIO} \\
-% \texttt{installments} & 9 & 10,03\% & \texttt{INS\_LAST\_OBSERVED\_PAYMENT\_DELAY\_MAX}, \texttt{INS\_OBS\_PAYMENT\_SUM} \\
-% \texttt{bureau} & 17 & 8,34\% & \texttt{BUREAU\_DEBT\_CREDIT\_RATIO\_MEAN\_LOAN} \\
-% \texttt{previous} & 10 & 6,95\% & \texttt{PREV\_CREDIT\_APPLICATION\_RATIO\_MEAN}, \texttt{PREV\_REFUSAL\_RATE} \\
-% \texttt{pos} & 6 & 5,16\% & \texttt{POS\_LATEST\_FUTURE\_INSTALLMENTS\_SUM}, \texttt{POS\_N\_MONTHS} \\
-% \texttt{credit\_card} & 8 & 3,53\% & \texttt{CC\_LATEST\_BALANCE\_SUM} \\
-% \hline
-% \end{tabular}
-% \end{table}
-
-% \begin{figure}[htbp]
-% \centering
-% \includegraphics[width=0.85\linewidth]{images/E7_shap_summary.png}
-% \caption{Phân bố giá trị SHAP toàn cục của LightGBM trong E7}
-% \label{fig:e7-shap-summary}
-% \end{figure}
-
-% \begin{figure}[htbp]
-% \centering
-% \includegraphics[width=0.85\linewidth]{images/E7_shap_dependence.png}
-% \caption{Biểu đồ phụ thuộc SHAP của các biến tiêu biểu trong E7}
-% \label{fig:e7-shap-dependence}
-% \end{figure}
-
-% Biến dẫn đầu là \texttt{APP\_EXT\_SOURCE\_MEAN} ($\text{mean}|\text{SHAP}| = 0{,}3901$, chiếm 11,62\% tổng tín hiệu). Nhóm 10 tỷ lệ dẫn xuất từ bảng chính tuy chỉ có 10 biến nhưng nắm giữ tới 22,86\% tín hiệu (mật độ 2,29\%/biến), trong khi \texttt{installments} là nhóm bảng phụ đóng góp cao nhất (10,03\%). Kiểm tra chiều tác động trên Hình~\ref{fig:e7-shap-dependence} xác nhận hành vi phù hợp với nghiệp vụ tín dụng: \texttt{APP\_EXT\_SOURCE\_MEAN} càng cao thì log-odds rủi ro càng giảm đơn điệu (từ +1,2 xuống -0,75), còn số ngày trễ thanh toán \texttt{INS\_LAST\_OBSERVED\_PAYMENT\_DELAY\_MAX} làm tăng rủi ro đơn điệu trước khi bão hòa sau khoảng 500 ngày.
-
-% \begin{figure}[htbp]
-% \centering
-% \begin{subfigure}[b]{0.48\linewidth}
-% \centering
-% \includegraphics[width=\linewidth]{images/E7_shap_waterfall_approved.png}
-% \caption{Quan sát được duyệt}
-% \label{fig:e7-waterfall-approved}
-% \end{subfigure}
-% \hfill
-% \begin{subfigure}[b]{0.48\linewidth}
-% \centering
-% \includegraphics[width=\linewidth]{images/E7_shap_waterfall_rejected.png}
-% \caption{Quan sát bị từ chối}
-% \label{fig:e7-waterfall-rejected}
-% \end{subfigure}
-% \caption{Giải thích cục bộ bằng SHAP waterfall cho hai quan sát mẫu trong E7}
-% \label{fig:e7-shap-waterfall}
-% \end{figure}
-
-% \begin{table}[htbp]
-% \centering
-% \caption{Năm reason codes hàng đầu cho quan sát bị từ chối (ID 164.614, $p = 0{,}9541$)}
-% \label{tab:e7-reasons}
-% \small
-% \begin{tabular}{rlrrl}
-% \hline
-% \textbf{Hạng} & \textbf{Biến} & \textbf{Giá trị} & \textbf{SHAP} & \textbf{Tác động} \\
-% \hline
-% 1 & \texttt{APP\_EXT\_SOURCE\_MEAN} & 0,1148 & +0,9664 & Tăng rủi ro \\
-% 2 & \texttt{BUREAU\_OVERDUE\_MAX} & 413.482,5 & +0,6410 & Tăng rủi ro \\
-% 3 & \texttt{EXT\_SOURCE\_3} & 0,00053 & +0,3421 & Tăng rủi ro \\
-% 4 & \texttt{APP\_CREDIT\_GOODS\_RATIO} & 1,5280 & +0,1936 & Tăng rủi ro \\
-% 5 & \texttt{BUREAU\_DEBT\_CREDIT\_RATIO\_MEAN\_LOAN} & 1,1672 & +0,1883 & Tăng rủi ro \\
-% \hline
-% \end{tabular}
-% \end{table}
-
-% Ở mức cục bộ (Hình~\ref{fig:e7-shap-waterfall}), giá trị nền trên thang log-odds của mô hình có \texttt{class\_weight} là $E[f(x)] = -0{,}676$ (tương ứng xác suất nền trọng số 33,7\%). Quan sát bị từ chối (ID 164.614, $p = 0{,}9541$, $f(x) = 3{,}033$; Bảng~\ref{tab:e7-reasons}) có điểm tín dụng ngoài rất thấp, khoản quá hạn lớn ở bureau và tỷ lệ vay/giá trị hàng cao; ngược lại quan sát được duyệt (ID 445.621, $p = 0{,}0111$, $f(x) = -4{,}485$) nhận đóng góp giảm rủi ro đồng nhất từ cả ba nguồn \texttt{EXT\_SOURCE}.
-
-% \begin{table}[htbp]
-% \centering
-% \caption{Mức độ đồng thuận độ quan trọng biến giữa ba GBDT trên tập E5 (E7)}
-% \label{tab:e7-agreement}
-% \small
-% \begin{tabular}{llrrrrr}
-% \hline
-% \textbf{Mô hình A} & \textbf{Mô hình B} & \textbf{Spearman} & \textbf{Jaccard@10} & \textbf{Jaccard@20} & \textbf{Jaccard@50} & \textbf{Jaccard@100} \\
-% \hline
-% LightGBM & XGBoost & 0,836 & 0,250 & 0,600 & 0,563 & 0,653 \\
-% LightGBM & CatBoost & 0,945 & 0,538 & 0,481 & 0,818 & 0,754 \\
-% XGBoost & CatBoost & 0,798 & 0,176 & 0,379 & 0,538 & 0,613 \\
-% \hline
-% \end{tabular}
-% \end{table}
-
-% Về mức độ đồng thuận giữa ba GBDT (Bảng~\ref{tab:e7-agreement}), tương quan hạng Spearman trên toàn bộ 180 biến đạt mức cao từ 0,798 đến 0,945, và đối chiếu chéo giữa SHAP với gain trên LightGBM đạt Spearman 0,942 (trùng 15/20 biến ở top-20). Tuy nhiên, độ trùng lặp ở nhóm đầu hẹp hơn rõ rệt: Jaccard@10 chỉ đạt 0,176--0,538 và Jaccard@20 đạt 0,379--0,600. Do đó, kết luận cho \textbf{RQ4} là ba mô hình đồng thuận tốt ở cấp độ toàn cục và nhóm biến, nhưng thứ hạng chi tiết trong top-10 phụ thuộc vào từng thuật toán do nhiều biến có mức đóng góp xấp xỉ nhau.
+\textbf{Nhận xét khả năng tổng quát hóa:} Điểm \textbf{Private Score = 0,78620} bám rất sát cả ước lượng 5-fold CV (0,78764; lệch $-0{,}00144$) lẫn tập hold-out nội bộ (0,78808; lệch $-0{,}00188$), nằm gọn trong biên độ dưới 0,002 ROC-AUC. Sự đồng nhất giữa ba mốc đánh giá độc lập này xác nhận quy trình phân chia dữ liệu và xử lý trong từng fold không bị rò rỉ dữ liệu, đồng thời cho thấy CV nội bộ là thước đo đáng tin cậy để lựa chọn mô hình. Điểm \textbf{Public Score = 0,79269} cao hơn hold-out $+0{,}00461$ chủ yếu do phương sai lấy mẫu trên tập con công khai có kích thước nhỏ hơn, vì vậy Private Score là chỉ số đại diện chính xác hơn cho hiệu năng thực tế. Khoảng cách so với nhóm giải pháp đứng đầu công khai của cuộc thi (khoảng 0,798--0,804) không đến từ hiện tượng quá khớp mà phản ánh phạm vi có chủ đích của bộ 180 biến hiện tại (chưa bao gồm các đặc trưng tổng hợp theo cửa sổ thời gian và tương tác bậc cao).

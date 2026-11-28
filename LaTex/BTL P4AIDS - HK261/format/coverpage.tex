@@ -1,12 +1,13 @@
 % TITLE PAGE
 \begin{titlepage}
-\begin{tikzpicture}[remember picture, overlay]
-  \draw[line width = 4pt] ($(current page.north west) + (0.4in,-0.5in)$) rectangle ($(current page.south east) + (-0.4in,0.5in)$);
-  \draw[line width=1.5pt]
-    ($ (current page.north west) + (0.45in,-0.55in) $)
-    rectangle
-    ($ (current page.south east) + (-0.45in,0.55in) $);
-\end{tikzpicture}
+\AddToShipoutPictureBG*{%
+  \AtPageLowerLeft{%
+    \begin{tikzpicture}[overlay]
+      \draw[line width=4pt] (0.4in, 0.5in) rectangle (\paperwidth - 0.4in, \paperheight - 0.5in);
+      \draw[line width=1.5pt] (0.45in, 0.55in) rectangle (\paperwidth - 0.45in, \paperheight - 0.55in);
+    \end{tikzpicture}%
+  }%
+}
 
 \begin{center}
 ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH \\
@@ -15,7 +16,7 @@ KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH
 \end{center}
 \vspace{0.5cm}
 \begin{center}
-\includegraphics[width=4cm]{format/HCMUT logo.png}
+\includegraphics[width=4cm]{format/HCMUT Logo.png}
 \end{center}
 \vspace{0.3cm}
 \begin{center}
