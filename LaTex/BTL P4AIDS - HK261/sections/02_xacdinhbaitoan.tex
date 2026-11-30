@@ -3,79 +3,24 @@
 
 \subsection{Bối cảnh và vấn đề thực tiễn}
 
-Trong lĩnh vực tài chính - ngân hàng, cấp tín dụng là một
-trong những hoạt động quan trọng, giúp các cá nhân và doanh
-nghiệp tiếp cận nguồn vốn để phục vụ nhu cầu tiêu dùng,
-đầu tư và phát triển kinh doanh. Tuy nhiên, hoạt động này
-luôn tiềm ẩn rủi ro khi khách hàng không có khả năng thực
-hiện đầy đủ nghĩa vụ trả nợ theo các điều khoản đã cam kết.
+Rủi ro tín dụng (Credit Risk) là khả năng phát sinh tổn thất tài chính do bên vay không thực hiện hoặc thực hiện không đầy đủ nghĩa vụ thanh toán. Để kiểm soát rủi ro này, tổ chức tài chính cần đánh giá khả năng trả nợ của khách hàng trước khi cấp tín dụng; đây là cơ sở hình thành bài toán chấm điểm tín dụng (Credit Scoring) \cite{thomas2000_credit_scoring,hand1997_credit_scoring}. Việc đánh giá phải cân bằng hai mục tiêu: hạn chế cấp tín dụng cho những khách hàng có khả năng không trả được nợ, và hạn chế từ chối những khách hàng thực sự có khả năng trả nợ, đặc biệt là nhóm có ít hoặc chưa có lịch sử tín dụng.
 
-Rủi ro tín dụng (Credit Risk) là khả năng phát sinh tổn thất
-tài chính do bên vay không thực hiện hoặc thực hiện không đầy
-đủ nghĩa vụ thanh toán. Để kiểm soát rủi ro này, các tổ chức
-tài chính cần đánh giá khả năng trả nợ của khách hàng trước
-khi đưa ra quyết định cấp tín dụng. Quá trình đánh giá này
-là cơ sở hình thành bài toán chấm điểm tín dụng
-(Credit Scoring)
-\cite{thomas2000_credit_scoring,hand1997_credit_scoring}. Trong thực tế, việc đánh giá rủi ro tín dụng cần cân bằng giữa hai mục tiêu:
-
-\begin{itemize}
-    \item Hạn chế rủi ro tài chính:
-    giảm thiểu việc cấp tín dụng cho những khách hàng có
-    khả năng không thực hiện đầy đủ nghĩa vụ trả nợ.
-    \item Mở rộng khả năng tiếp cận tín dụng:
-    hạn chế việc từ chối những khách hàng thực sự có khả
-    năng trả nợ, đặc biệt là những khách hàng có ít hoặc
-    chưa có lịch sử tín dụng.
-\end{itemize}
-
-Các phương pháp đánh giá tín dụng truyền thống thường dựa
-trên những tiêu chí tài chính, lịch sử tín dụng và các mô
-hình thống kê. Tuy nhiên, đối với những khách hàng có lịch
-sử tín dụng hạn chế, lượng thông tin phục vụ quá trình đánh
-giá có thể không đầy đủ, dẫn đến khó khăn trong việc xác
-định mức độ rủi ro. Trong bối cảnh đó, sự phát triển của khoa học dữ liệu và học máy mở ra khả năng
-khai thác thông tin từ nhiều nguồn khác nhau, nhận diện các
-mối quan hệ phức tạp giữa đặc điểm của khách hàng và khả
-năng trả nợ. Điều này tạo cơ sở cho việc xây dựng các mô
-hình hỗ trợ đánh giá rủi ro tín dụng một cách định lượng,
-nhất quán và có khả năng mở rộng.
+Các phương pháp truyền thống dựa trên tiêu chí tài chính, lịch sử tín dụng và mô hình thống kê, nên gặp khó khăn khi lượng thông tin về khách hàng hạn chế. Học máy cho phép khai thác thông tin từ nhiều nguồn và nhận diện các quan hệ phức tạp giữa đặc điểm của khách hàng với khả năng trả nợ, từ đó hỗ trợ đánh giá rủi ro một cách định lượng và nhất quán.
 
 
 \subsection{Phát biểu bài toán}
 \label{subsec:problem_statement}
 
-Bài toán tập trung vào nhiệm vụ dự đoán khả năng
-khách hàng gặp khó khăn trong quá trình thực hiện nghĩa vụ
-trả nợ đối với một hồ sơ vay hiện tại dựa trên thông tin có sẵn tại thời điểm đánh giá hồ sơ,
-mô hình cần ước lượng mức độ rủi ro của khách hàng.
-Kết quả dự đoán được sử dụng làm thông tin hỗ trợ
-quá trình ra quyết định cấp tín dụng. Xét về bản chất, đây là bài toán học có giám sát
-(Supervised Learning), cụ thể là bài toán phân loại nhị phân
-(Binary Classification).
+Bài toán là dự đoán khả năng khách hàng gặp khó khăn trong việc trả nợ đối với một hồ sơ vay, dựa trên thông tin có sẵn tại thời điểm đánh giá hồ sơ. Đây là bài toán học có giám sát (Supervised Learning), cụ thể là phân loại nhị phân (Binary Classification):
 
 \begin{itemize}
-    \item \textbf{Đối tượng phân tích:}
-    một hồ sơ đăng ký vay tín dụng.
-
-    \item \textbf{Đầu vào:}
-    các thông tin liên quan đến khách hàng, khoản vay và
-    lịch sử tín dụng có sẵn tại thời điểm đánh giá.
-
-    \item \textbf{Đầu ra:}
-    giá trị xác suất ước lượng khả năng khách hàng gặp
-    khó khăn trong quá trình trả nợ.
-
-    \item \textbf{Mục tiêu:}
-    xây dựng mô hình có khả năng phân biệt và xếp hạng
-    các hồ sơ vay theo mức độ rủi ro tín dụng.
+    \item \textit{\textbf{Đối tượng phân tích:}} một hồ sơ đăng ký vay tín dụng.
+    \item \textit{\textbf{Đầu vào:}} thông tin về khách hàng, khoản vay và lịch sử tín dụng có sẵn tại thời điểm đánh giá.
+    \item \textit{\textbf{Đầu ra:}} xác suất ước lượng khách hàng gặp khó khăn trong việc trả nợ.
+    \item \textit{\textbf{Mục tiêu:}} phân biệt và xếp hạng các hồ sơ vay theo mức độ rủi ro tín dụng.
 \end{itemize}
 
-Cần lưu ý rằng kết quả dự đoán của mô hình không trực tiếp
-đại diện cho quyết định chấp thuận hoặc từ chối khoản vay.
-Quyết định cấp tín dụng còn phụ thuộc vào chính sách quản
-trị rủi ro, chi phí tài chính và các quy định nghiệp vụ
-của từng tổ chức.
+Kết quả dự đoán chỉ là thông tin hỗ trợ, không phải quyết định chấp thuận hay từ chối khoản vay. Quyết định cấp tín dụng còn phụ thuộc vào chính sách quản trị rủi ro, chi phí tài chính và quy định nghiệp vụ của từng tổ chức.
 
 
 \subsection{Mô hình hóa bài toán}
@@ -83,367 +28,74 @@ của từng tổ chức.
 
 \subsubsection{Biểu diễn toán học}
 
-Giả sử tập dữ liệu huấn luyện được biểu diễn dưới dạng:
-
+Tập dữ liệu huấn luyện gồm $N$ hồ sơ vay:
 \begin{equation}
-    \mathcal{D}
-    =
-    \left\{
-        (\mathbf{x}_i, y_i)
-    \right\}_{i=1}^{N},
+    \mathcal{D} = \left\{ (\mathbf{x}_i, y_i) \right\}_{i=1}^{N},
     \label{eq:training_dataset}
 \end{equation}
-
-trong đó:
-
-\begin{itemize}
-    \item $N$ là số lượng mẫu huấn luyện.
-
-    \item $\mathbf{x}_i \in \mathcal{X}$ là vector đặc trưng
-    biểu diễn thông tin của hồ sơ vay thứ $i$.
-
-    \item $\mathcal{X}$ là không gian đặc trưng đầu vào.
-
-    \item $y_i \in \{0,1\}$ là nhãn thực tế của hồ sơ
-    vay thứ $i$.
-\end{itemize}
-
-Biến mục tiêu được xác định như sau:
-
+trong đó $\mathbf{x}_i \in \mathcal{X}$ là vector đặc trưng của hồ sơ thứ $i$ và $y_i \in \{0,1\}$ là nhãn, với $y_i = 1$ khi khách hàng gặp khó khăn trong việc trả nợ và $y_i = 0$ trong các trường hợp còn lại. Mục tiêu là xây dựng hàm dự đoán $f_{\boldsymbol{\theta}}: \mathcal{X} \rightarrow [0,1]$ với tham số $\boldsymbol{\theta}$, sao cho đầu ra xấp xỉ xác suất hồ sơ thuộc lớp dương:
 \begin{equation}
-    y_i =
-    \begin{cases}
-        1, & \text{Khách hàng gặp khó khăn trong việc trả nợ},\\
-        0, & \text{Các trường hợp còn lại}.
-    \end{cases}
-    \label{eq:target_definition}
-\end{equation}
-
-Mục tiêu của quá trình học máy là xây dựng một hàm dự đoán
-được tham số hóa bởi $\boldsymbol{\theta}$:
-
-\begin{equation}
-    f_{\boldsymbol{\theta}}:
-    \mathcal{X} \rightarrow [0,1],
-    \label{eq:prediction_function}
-\end{equation}
-
-sao cho đầu ra của mô hình biểu diễn xác suất ước lượng
-hồ sơ vay thuộc lớp dương:
-
-\begin{equation}
-    \hat{p}_i
-    =
-    f_{\boldsymbol{\theta}}(\mathbf{x}_i)
-    \approx
-    P(Y=1 \mid \mathbf{X}=\mathbf{x}_i).
+    \hat{p}_i = f_{\boldsymbol{\theta}}(\mathbf{x}_i) \approx P(Y=1 \mid \mathbf{X}=\mathbf{x}_i).
     \label{eq:risk_probability}
 \end{equation}
-
-Giá trị $\hat{p}_i$ càng lớn thể hiện mức độ rủi ro
-ước lượng của hồ sơ vay càng cao.
-
+Giá trị $\hat{p}_i$ càng lớn thì mức độ rủi ro ước lượng của hồ sơ càng cao.
 
 \subsubsection{Mục tiêu tối ưu hóa}
 
-Trong quá trình huấn luyện, các tham số của mô hình được
-xác định thông qua việc tối ưu hóa một hàm mục tiêu.
-Dưới dạng tổng quát, bài toán tối ưu hóa có thể được
-biểu diễn như sau:
-
+Tham số của mô hình được xác định bằng cách tối thiểu hóa một hàm mục tiêu có dạng tổng quát:
 \begin{equation}
     \boldsymbol{\theta}^{*}
-    =
-    \arg\min_{\boldsymbol{\theta}}
+    = \arg\min_{\boldsymbol{\theta}}
     \left[
-        \frac{1}{N}
-        \sum_{i=1}^{N}
-        \mathcal{L}
-        \left(
-            y_i,
-            f_{\boldsymbol{\theta}}(\mathbf{x}_i)
-        \right)
-        +
-        \lambda\Omega(\boldsymbol{\theta})
+        \frac{1}{N} \sum_{i=1}^{N}
+        \mathcal{L}\left( y_i, f_{\boldsymbol{\theta}}(\mathbf{x}_i) \right)
+        + \lambda\Omega(\boldsymbol{\theta})
     \right],
     \label{eq:optimization_objective}
 \end{equation}
-
-trong đó:
-
-\begin{itemize}
-    \item $\mathcal{L}$ là hàm mất mát (Loss Function),
-    đo lường sự sai khác giữa kết quả dự đoán và
-    nhãn thực tế.
-
-    \item $\Omega(\boldsymbol{\theta})$ là thành phần
-    chính quy hóa (Regularization), được sử dụng để
-    kiểm soát độ phức tạp của mô hình.
-
-    \item $\lambda \geq 0$ là hệ số điều chỉnh mức độ
-    chính quy hóa.
-\end{itemize}
-
-Tùy thuộc vào từng phương pháp học máy, hàm mất mát,
-thành phần chính quy hóa và chiến lược tối ưu hóa
-có thể được xác định theo những cách khác nhau. Đối với bài toán chấm điểm tín dụng, mô hình không chỉ
-cần đạt hiệu quả trên tập dữ liệu huấn luyện mà còn cần
-có khả năng tổng quát hóa tốt đối với các hồ sơ vay
-chưa từng xuất hiện trong quá trình huấn luyện.
-
+trong đó $\mathcal{L}$ là hàm mất mát đo sai khác giữa dự đoán và nhãn thực tế, $\Omega(\boldsymbol{\theta})$ là thành phần chính quy hóa kiểm soát độ phức tạp của mô hình và $\lambda \geq 0$ là hệ số chính quy hóa. Mô hình cần tổng quát hóa tốt trên những hồ sơ chưa xuất hiện trong quá trình huấn luyện, không chỉ đạt hiệu quả trên tập huấn luyện.
 
 \subsubsection{Độ đo đánh giá}
 
-Do mục tiêu chính của bài toán là phân biệt và xếp hạng
-các hồ sơ vay theo mức độ rủi ro, bài tập lớn sử dụng
-diện tích dưới đường cong ROC (Receiver Operating
-Characteristic), hay ROC-AUC, làm độ đo đánh giá chính. Đây cũng là độ đo được sử dụng trong cuộc thi Home Credit Default Risk trên nền tảng Kaggle
-\cite{homecredit2018_dataset}. Về mặt xác suất, ROC-AUC có thể được biểu diễn như sau:
-
+Vì mục tiêu chính là xếp hạng hồ sơ theo mức độ rủi ro, độ đo đánh giá chính là diện tích dưới đường cong ROC (ROC-AUC), cũng là độ đo của cuộc thi Home Credit Default Risk trên Kaggle \cite{homecredit2018_dataset}. Về mặt xác suất:
 \begin{equation}
     \mathrm{AUC}
-    =
-    P(\hat{p}^{+} > \hat{p}^{-})
-    +
-    \frac{1}{2}
-    P(\hat{p}^{+} = \hat{p}^{-}),
+    = P(\hat{p}^{+} > \hat{p}^{-})
+    + \frac{1}{2} P(\hat{p}^{+} = \hat{p}^{-}),
     \label{eq:roc_auc_probability}
 \end{equation}
-
-trong đó:
-
-\begin{itemize}
-    \item $\hat{p}^{+}$ là điểm dự đoán của một mẫu
-    được lấy ngẫu nhiên từ lớp dương.
-
-    \item $\hat{p}^{-}$ là điểm dự đoán của một mẫu
-    được lấy ngẫu nhiên từ lớp âm.
-\end{itemize}
-
-ROC-AUC phản ánh khả năng mô hình xếp hạng một hồ sơ
-thuộc lớp dương cao hơn một hồ sơ thuộc lớp âm,
-không phụ thuộc vào một ngưỡng phân loại cố định. Ý nghĩa của một số giá trị ROC-AUC được trình bày
-trong Bảng~\ref{tab:roc_auc_interpretation}.
-
-\begin{table}[H]
-    \centering
-    \caption{Ý nghĩa của một số giá trị ROC-AUC}
-    \label{tab:roc_auc_interpretation}
-    \begin{tabularx}{\textwidth}{cX}
-        \toprule
-        \textbf{ROC-AUC} & \textbf{Ý nghĩa} \\
-        \midrule
-        $1.0$ &
-        Mô hình phân biệt hoàn hảo giữa hai lớp. \\
-
-        $0.5 < \mathrm{AUC} < 1.0$ &
-        Mô hình có khả năng phân biệt tốt hơn
-        phương pháp xếp hạng ngẫu nhiên. \\
-
-        $0.5$ &
-        Khả năng phân biệt tương đương với phương pháp
-        xếp hạng ngẫu nhiên. \\
-
-        $0 \leq \mathrm{AUC} < 0.5$ &
-        Khả năng xếp hạng kém hơn ngẫu nhiên,
-        có xu hướng xếp hạng ngược giữa hai lớp. \\
-        \bottomrule
-    \end{tabularx}
-\end{table}
-
-Bên cạnh khả năng phân biệt giữa các lớp, chất lượng
-của xác suất dự đoán và khả năng giải thích kết quả
-cũng là những khía cạnh cần được xem xét trong quá
-trình đánh giá mô hình chấm điểm tín dụng.
+trong đó $\hat{p}^{+}$ và $\hat{p}^{-}$ lần lượt là điểm dự đoán của một hồ sơ lấy ngẫu nhiên từ lớp dương và từ lớp âm. ROC-AUC là xác suất mô hình xếp một hồ sơ lớp dương cao hơn một hồ sơ lớp âm, không phụ thuộc vào ngưỡng phân loại: giá trị $1$ ứng với phân biệt hoàn hảo, $0{,}5$ tương đương xếp hạng ngẫu nhiên. Chất lượng của xác suất dự đoán được đánh giá bằng các độ đo bổ sung, trình bày ở chương cơ sở lý thuyết.
 
 
 \subsection{Những thách thức của bài toán}
 \label{subsec:problem_challenges}
 
-\subsubsection{Chất lượng và tính không đầy đủ của thông tin}
+\begin{itemize}
+    \item \textbf{Chất lượng dữ liệu:} thông tin đánh giá tín dụng thường thiếu, chứa giá trị bất thường hoặc không nhất quán. Xử lý không phù hợp sẽ làm sai lệch quá trình học và giảm khả năng tổng quát hóa.
 
-Thông tin được sử dụng trong quá trình đánh giá tín dụng
-không phải lúc nào cũng đầy đủ, chính xác hoặc nhất quán.
-Một số khách hàng có thể thiếu thông tin tài chính hoặc
-lịch sử tín dụng, trong khi các nguồn thông tin khác
-có thể chứa những giá trị bất thường hoặc không hợp lệ.
-Việc xử lý không phù hợp các vấn đề về chất lượng dữ liệu
-có thể làm sai lệch quá trình học của mô hình, làm giảm
-khả năng tổng quát hóa và dẫn đến những đánh giá rủi ro
-không chính xác. Do đó, phân tích khám phá dữ liệu và tiền xử lý dữ liệu
-là những công đoạn quan trọng trong quá trình giải quyết
-bài toán.
+    \item \textbf{Thông tin từ nhiều nguồn:} rủi ro tín dụng còn phụ thuộc vào hành vi tài chính và lịch sử thanh toán trong quá khứ. Các nguồn này khác nhau về cấu trúc và đơn vị quan sát, nên phải được tổng hợp thành đặc trưng ở cấp hồ sơ vay mà không tạo ra dư thừa hay tăng số chiều không cần thiết.
 
+    \item \textbf{Mất cân bằng lớp:} số khách hàng gặp khó khăn trả nợ thường nhỏ hơn nhiều so với nhóm còn lại, khiến mô hình thiên về lớp đa số \cite{he2009_imbalanced_learning,brown2012_imbalanced_credit}. Phương pháp huấn luyện và độ đo đánh giá vì vậy không thể chỉ dựa trên độ chính xác (Accuracy).
 
-\subsubsection{Khai thác thông tin từ nhiều nguồn}
+    \item \textbf{Rò rỉ dữ liệu:} việc sử dụng thông tin chưa có tại thời điểm dự đoán, hoặc thông tin từ tập đánh giá trong lúc huấn luyện và tiền xử lý, cho ra kết quả cao một cách thiếu thực tế \cite{kaufman2012_data_leakage}. Quy trình thực nghiệm phải bảo đảm sự độc lập giữa dữ liệu huấn luyện và dữ liệu đánh giá.
 
-Rủi ro tín dụng của khách hàng không chỉ phụ thuộc vào
-thông tin tại thời điểm đăng ký vay mà còn có thể chịu
-ảnh hưởng bởi hành vi tài chính và lịch sử thực hiện
-nghĩa vụ thanh toán trong quá khứ.
-Các nguồn thông tin này có thể khác nhau về cấu trúc,
-mức độ chi tiết và đơn vị quan sát. Vì vậy, một thách
-thức quan trọng là chuyển đổi và tổng hợp thông tin
-thành những đặc trưng có ý nghĩa ở cấp độ hồ sơ vay.
-Quá trình xây dựng đặc trưng cần vừa bảo toàn những
-thông tin có giá trị đối với việc dự đoán rủi ro, vừa
-hạn chế sự dư thừa thông tin và gia tăng không cần thiết
-về số chiều của dữ liệu.
+    \item \textbf{Thay đổi phân phối dữ liệu:} phân phối dữ liệu khi huấn luyện có thể khác khi dự đoán do thay đổi về đặc điểm khách hàng, hành vi tài chính hoặc điều kiện kinh tế \cite{moreno2012_dataset_shift}, làm suy giảm hiệu năng trên dữ liệu mới.
 
-\subsubsection{Sự mất cân bằng giữa các lớp}
-
-Trong các bài toán đánh giá rủi ro tín dụng, số lượng
-khách hàng gặp khó khăn trong việc trả nợ thường nhỏ
-hơn số lượng khách hàng thuộc nhóm còn lại.
-Sự mất cân bằng giữa các lớp (Class Imbalance) có thể
-khiến mô hình thiên lệch về phía lớp đa số và làm giảm
-khả năng nhận diện các trường hợp thuộc lớp thiểu số
-\cite{he2009_imbalanced_learning,brown2012_imbalanced_credit}.
-Vì vậy, việc lựa chọn phương pháp huấn luyện và độ đo
-đánh giá cần phù hợp với đặc điểm phân phối của biến
-mục tiêu, thay vì chỉ dựa trên độ chính xác phân loại
-(Accuracy).
-
-
-\subsubsection{Rò rỉ dữ liệu}
-
-Rò rỉ dữ liệu (Data Leakage) là hiện tượng thông tin
-không hợp lệ đối với quá trình dự đoán được sử dụng
-trong quá trình huấn luyện mô hình. Hiện tượng này
-có thể xuất hiện dưới nhiều hình thức, chẳng hạn như
-sử dụng thông tin chưa có tại thời điểm dự đoán hoặc
-sử dụng thông tin từ tập đánh giá trong quá trình
-huấn luyện và tiền xử lý.
-Rò rỉ dữ liệu có thể dẫn đến kết quả thực nghiệm cao
-một cách thiếu thực tế, không phản ánh đúng khả năng
-tổng quát hóa của mô hình
-\cite{kaufman2012_data_leakage}.
-Do đó, quy trình thực nghiệm cần đảm bảo sự độc lập
-giữa dữ liệu dùng để huấn luyện và dữ liệu dùng để
-đánh giá, đồng thời kiểm soát các nguồn có khả năng
-gây rò rỉ thông tin.
-
-
-\subsubsection{Sự thay đổi phân phối dữ liệu}
-
-Sự thay đổi phân phối dữ liệu (Dataset Shift) xảy ra
-khi phân phối dữ liệu trong môi trường huấn luyện
-khác với phân phối dữ liệu trong môi trường dự đoán
-\cite{moreno2012_dataset_shift}.
-Trong bài toán chấm điểm tín dụng, hiện tượng này có
-thể xuất phát từ sự thay đổi về đặc điểm khách hàng,
-hành vi tài chính hoặc điều kiện kinh tế.
-Sự khác biệt về phân phối có thể làm suy giảm hiệu
-năng của mô hình trên dữ liệu chưa từng quan sát.
-Vì vậy, việc phát hiện và đánh giá mức độ thay đổi
-phân phối là một phần quan trọng trong quá trình
-phân tích dữ liệu và đánh giá khả năng tổng quát hóa.
-
-
-\subsubsection{Khả năng hiệu chỉnh và giải thích mô hình}
-
-Một mô hình có khả năng phân biệt tốt giữa các hồ sơ
-rủi ro cao và rủi ro thấp không nhất thiết tạo ra các
-xác suất dự đoán được hiệu chỉnh tốt.
-Trong lĩnh vực tín dụng, bên cạnh việc xếp hạng rủi ro,
-giá trị xác suất dự đoán còn cần có ý nghĩa định lượng
-để hỗ trợ quá trình ra quyết định. Điều này đặt ra vấn
-đề hiệu chỉnh xác suất (Probability Calibration)
-\cite{niculescu2005_probabilities}.
-Ngoài ra, các quyết định liên quan đến tín dụng có thể
-gây ra những ảnh hưởng đáng kể đối với khách hàng và
-tổ chức tài chính. Vì vậy, khả năng giải thích mô hình
-(Model Explainability) là một yếu tố quan trọng, giúp
-xác định những đặc trưng có ảnh hưởng đến kết quả
-dự đoán và hỗ trợ việc kiểm tra hành vi của mô hình
-\cite{lundberg2017_shap,lundberg2020_tree_shap}.
+    \item \textbf{Hiệu chỉnh xác suất:} một mô hình xếp hạng tốt chưa chắc cho xác suất được hiệu chỉnh tốt, trong khi xác suất cần có ý nghĩa định lượng để hỗ trợ ra quyết định \cite{niculescu2005_probabilities}.
+\end{itemize}
 
 
 \subsection{Mục tiêu và phạm vi thực hiện}
 \label{subsec:objectives_and_scope}
 
-\subsubsection{Mục tiêu tổng quát}
-
-Mục tiêu tổng quát là xây dựng và
-đánh giá một quy trình khoa học dữ liệu phục vụ bài toán
-chấm điểm rủi ro tín dụng, trong đó tập trung vào ba
-công đoạn chính:
-
-\begin{itemize}
-    \item Phân tích khám phá dữ liệu
-    (Exploratory Data Analysis - EDA).
-
-    \item Tiền xử lý dữ liệu
-    (Data Preprocessing).
-
-    \item Xây dựng đặc trưng
-    (Feature Engineering).
-\end{itemize}
-
-Thông qua việc huấn luyện và so sánh các mô hình học máy,
-bài tập lớn hướng đến việc đánh giá mức độ đóng góp của
-từng công đoạn xử lý dữ liệu đối với hiệu năng dự đoán.
-
-
-\subsubsection{Mục tiêu cụ thể}
-
-Để đạt được mục tiêu tổng quát, nhóm xác định
-các mục tiêu cụ thể như sau:
+Mục tiêu tổng quát là xây dựng và đánh giá một quy trình khoa học dữ liệu cho bài toán chấm điểm rủi ro tín dụng, từ phân tích khám phá, tiền xử lý và xây dựng đặc trưng đến huấn luyện và đánh giá mô hình. Các mục tiêu cụ thể gồm:
 
 \begin{enumerate}
-    \item \textbf{Phân tích khám phá dữ liệu:} Khảo sát cấu trúc, chất lượng, đặc điểm phân phối
-    và mối quan hệ giữa các đặc trưng đầu vào với
-    biến mục tiêu.
-
-    \item \textbf{Tiền xử lý dữ liệu:}
-    Xây dựng các phương pháp làm sạch, biến đổi và
-    chuẩn bị dữ liệu phù hợp với từng nhóm mô hình
-    học máy.
-
-    \item \textbf{Xây dựng đặc trưng:}
-    Khai thác thông tin từ các nguồn dữ liệu khác nhau,
-    tạo ra những đặc trưng có ý nghĩa đối với việc
-    dự đoán rủi ro tín dụng.
-
-    \item \textbf{Lựa chọn đặc trưng:}
-    Xác định tập đặc trưng phù hợp nhằm hạn chế thông
-    tin dư thừa, kiểm soát độ phức tạp và duy trì
-    hiệu năng dự đoán.
-
-    \item \textbf{Xây dựng và so sánh mô hình:}
-    Thực nghiệm các phương pháp chấm điểm tín dụng
-    truyền thống, các mô hình học máy dựa trên cây
-    quyết định và các mô hình học sâu dành cho dữ
-    liệu dạng bảng.
-
-    \item \textbf{Tối ưu hóa và đánh giá mô hình:}
-    Khảo sát ảnh hưởng của việc tối ưu hóa siêu tham số,
-    hiệu chỉnh xác suất và phân tích khả năng giải thích
-    của mô hình.
-
-    \item \textbf{Đánh giá đóng góp của từng công đoạn:}
-    Thực hiện các thí nghiệm có kiểm soát nhằm xác định
-    mức độ cải thiện hiệu năng đến từ từng công đoạn
-    xử lý dữ liệu và từng nguồn thông tin.
+    \item Khảo sát cấu trúc, chất lượng và phân phối của dữ liệu.
+    \item Làm sạch dữ liệu và xây dựng, lựa chọn đặc trưng từ các nguồn thông tin khác nhau.
+    \item Huấn luyện và so sánh các mô hình gradient boosting cùng các phương án kết hợp chúng.
+    \item Khảo sát ảnh hưởng của xử lý mất cân bằng lớp, tối ưu hóa siêu tham số và hiệu chỉnh xác suất.
+    \item Thực hiện các thí nghiệm có kiểm soát để xác định mức đóng góp của từng nguồn thông tin đối với hiệu năng dự đoán.
 \end{enumerate}
 
-
-\subsubsection{Phạm vi thực hiện}
-
-Bài toán được thực hiện trong phạm vi bài toán học có
-giám sát trên dữ liệu dạng bảng, sử dụng thông tin có
-sẵn tại thời điểm đánh giá hồ sơ vay để dự đoán khả
-năng khách hàng gặp khó khăn trong việc trả nợ.
-
-Nội dung thực hiện tập trung vào quy trình phân tích
-dữ liệu, tiền xử lý, xây dựng đặc trưng, huấn luyện
-và đánh giá mô hình trong môi trường thực nghiệm.
-Các kết quả được so sánh dựa trên một giao thức
-đánh giá nhất quán nhằm đảm bảo tính công bằng
-và khả năng tái lập.
-
-Nhóm không hướng đến việc xây dựng một hệ thống
-cấp tín dụng hoàn chỉnh trong môi trường vận hành thực
-tế, không trực tiếp xác định hạn mức vay, lãi suất,
-tổn thất tài chính kỳ vọng hay chính sách chấp thuận
-tín dụng. Những nội dung này nằm ngoài phạm vi thực hiện.
+Bài tập lớn giới hạn trong bài toán học có giám sát trên dữ liệu dạng bảng, thực hiện trong môi trường thực nghiệm với một giao thức đánh giá nhất quán để bảo đảm tính công bằng và khả năng tái lập. Nhóm không xây dựng hệ thống cấp tín dụng vận hành thực tế, không xác định hạn mức vay, lãi suất, tổn thất kỳ vọng hay chính sách chấp thuận tín dụng.

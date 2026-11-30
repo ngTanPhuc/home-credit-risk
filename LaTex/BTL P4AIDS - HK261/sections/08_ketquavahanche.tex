@@ -3,38 +3,30 @@
 
 \subsection{Kết quả đánh giá trên tập kiểm thử Kaggle}
 \label{subsec:kaggle-test}
-Sau khi hoàn tất kiểm định một lần duy nhất trên tập hold-out ở Mục~\ref{subsec:train-e6}, mô hình đã chốt được sử dụng để chấm điểm tập test (\texttt{test.parquet}) và nộp lên hệ thống Kaggle Home Credit Default Risk nhằm kiểm chứng khả năng tổng quát hóa ngoài mẫu trên dữ liệu độc lập hoàn toàn với quá trình phát triển.
+Sau khi đánh giá trên hold-out (Mục~\ref{subsec:train-e6}), mô hình \texttt{stacking + isotonic} được dùng để dự đoán cho 48.744 hồ sơ của tập test và nộp lên cuộc thi Home Credit Default Risk trên Kaggle~\cite{homecredit2018_dataset}.
 
-\textbf{Quy trình tạo tệp dự đoán và cấu hình suy luận:}
+Ba mô hình cơ sở được huấn luyện trên toàn bộ tập development; meta-learner và bộ hiệu chuẩn chỉ fit trên dự đoán OOF. Quá trình này không dùng dữ liệu của tập test để huấn luyện và không đọc nhãn của hold-out. Một số thống kê của dự đoán:
 \begin{itemize}
-    \item Mô hình chốt: \texttt{stacking + isotonic} (\texttt{seed = 42}) trên tập 180 biến \texttt{plus\_installments} với \texttt{class\_weight} và bộ siêu tham số \texttt{final\_params} từ E4
-    \item Dữ liệu huấn luyện lại: toàn bộ 246.008 quan sát của tập development; bộ ghép \texttt{stacking} và bộ hiệu chuẩn \texttt{isotonic} chỉ khớp trên vector OOF của tập development
-    \item Nguyên tắc chống rò rỉ: không sử dụng bất kỳ quan sát nào của tập kiểm thử hay nhãn của tập hold-out trong quá trình huấn luyện lại, hiệu chuẩn hoặc lựa chọn mô hình
-    \item Đầu ra nộp Kaggle: tệp \texttt{submission\_holdout\_26-11-24.csv} gồm hai cột \texttt{SK\_ID\_CURR} và \texttt{TARGET} cho đủ 48.744 quan sát (đã kiểm tra không trùng định danh, không có giá trị thiếu và xác suất nằm trong đoạn $[0, 1]$)
+    \item Xác suất trung bình: 0,07448 (tỷ lệ vỡ nợ của tập development là 0,08073).
+    \item Xác suất nằm trong khoảng từ 0 đến 0,71250.
+    \item Có 8,76\% hồ sơ vượt ngưỡng 0,2 và 0,34\% hồ sơ vượt ngưỡng 0,5.
 \end{itemize}
 
-\textbf{Kiểm tra phân phối xác suất dự đoán trên tập kiểm thử (48.744 quan sát):}
-\begin{itemize}
-    \item Xác suất dự đoán trung bình: \texttt{0,07448} (thấp hơn nhẹ $-0{,}00625$ so với tỷ lệ vỡ nợ nền \texttt{0,08073} của tập development)
-    \item Miền giá trị dự đoán: từ \texttt{0,00000} đến \texttt{0,71250}
-    \item Tỷ lệ hồ sơ vượt ngưỡng \texttt{0,2}: \texttt{8,76\%}; vượt ngưỡng \texttt{0,5}: \texttt{0,34\%}
-\end{itemize}
+Xác suất trung bình khá gần tỷ lệ vỡ nợ của tập development. Tỷ lệ hồ sơ vượt ngưỡng 0,5 rất nhỏ cho thấy ngưỡng 0,5 không phù hợp với bài toán có tỷ lệ vỡ nợ khoảng 8\%.
 
-Mức xác suất trung bình \texttt{0,07448} nằm gần tỷ lệ nền \texttt{0,08073} của tập development cho thấy pipeline biến đổi dữ liệu và bộ hiệu chuẩn \texttt{isotonic} hoạt động nhất quán trên tập kiểm thử, không xuất hiện lỗi lệch định nghĩa biến hay sụp đổ thang xác suất; độ chênh $-0{,}63$ điểm phần trăm phản ánh mức dịch chuyển phân phối nhẹ giữa tập huấn luyện và tập kiểm thử. Tỷ lệ hồ sơ vượt ngưỡng 0,5 chỉ đạt 0,34\% tiếp tục củng cố nhận định ở Mục~\ref{subsec:train-e6} rằng ngưỡng mặc định 0,5 không phù hợp với tỷ lệ vỡ nợ nền khoảng 8\%, trong khi ngưỡng vận hành 0,2 đánh dấu khoảng 8,76\% hồ sơ rủi ro cao nhất.
-
-\textbf{Kết quả chấm điểm trên Kaggle Leaderboard (Bảng~\ref{tab:kaggle-comparison}, Hình~\ref{fig:kaggle-submission}):} Do hệ thống Kaggle chỉ đánh giá bài nộp bằng độ đo ROC-AUC trên nhãn ẩn (không công bố nhãn để tính Brier, ECE hay KS), bảng dưới đây đối chiếu trực tiếp ROC-AUC của cặp chốt \texttt{stacking + isotonic} xuyên suốt cả bốn tập đánh giá từ nội bộ đến độc lập.
+Kaggle chỉ chấm bằng ROC-AUC, nên Bảng~\ref{tab:kaggle-comparison} so sánh ROC-AUC của mô hình đã chốt trên bốn tập đánh giá; ảnh chụp kết quả nộp bài ở Hình~\ref{fig:kaggle-submission}.
 
 \begin{table}[htbp]
 \centering
-\caption{Đối chiếu ROC-AUC của mô hình chốt (\texttt{stacking + isotonic}) giữa CV, hold-out và tập kiểm thử Kaggle (48.744 quan sát)}
+\caption{ROC-AUC của mô hình \texttt{stacking + isotonic} trên CV, hold-out và Kaggle}
 \label{tab:kaggle-comparison}
 \small
 \begin{tabular}{llrrr}
 \hline
 \textbf{Tập đánh giá} & \textbf{Phạm vi} & \textbf{ROC-AUC} & \textbf{$\Delta$ vs CV} & \textbf{$\Delta$ vs Hold-out} \\
 \hline
-5-fold CV (trung bình 3 seed) & 246.008 (OOF) & 0,78764 & -- & $-0{,}00044$ \\
-Hold-out nội bộ (đọc 1 lần) & 61.503 & 0,78808 & $+0{,}00044$ & -- \\
+5-fold CV (trung bình 3 seed) & 246.008 (OOF) & 0,78764 & - & $-0{,}00044$ \\
+Hold-out nội bộ (đọc 1 lần) & 61.503 & 0,78808 & $+0{,}00044$ & - \\
 Kaggle Public Leaderboard & Tập con công khai & 0,79269 & $+0{,}00505$ & $+0{,}00461$ \\
 \textbf{Kaggle Private Leaderboard} & \textbf{Tập con ẩn cuối} & \textbf{0,78620} & $-0{,}00144$ & $-0{,}00188$ \\
 \hline
@@ -44,8 +36,8 @@ Kaggle Public Leaderboard & Tập con công khai & 0,79269 & $+0{,}00505$ & $+0{
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.92\linewidth]{images/kaggle_submission.jpg}
-\caption{Kết quả chấm điểm bài nộp \texttt{submission\_holdout\_26-11-24.csv} trên Kaggle Home Credit Default Risk (Private Score: 0,78620; Public Score: 0,79269)}
+\caption{Kết quả chấm điểm bài nộp trên Kaggle (Private Score: 0,78620; Public Score: 0,79269)}
 \label{fig:kaggle-submission}
 \end{figure}
 
-\textbf{Nhận xét khả năng tổng quát hóa:} Điểm \textbf{Private Score = 0,78620} bám rất sát cả ước lượng 5-fold CV (0,78764; lệch $-0{,}00144$) lẫn tập hold-out nội bộ (0,78808; lệch $-0{,}00188$), nằm gọn trong biên độ dưới 0,002 ROC-AUC. Sự đồng nhất giữa ba mốc đánh giá độc lập này xác nhận quy trình phân chia dữ liệu và xử lý trong từng fold không bị rò rỉ dữ liệu, đồng thời cho thấy CV nội bộ là thước đo đáng tin cậy để lựa chọn mô hình. Điểm \textbf{Public Score = 0,79269} cao hơn hold-out $+0{,}00461$ chủ yếu do phương sai lấy mẫu trên tập con công khai có kích thước nhỏ hơn, vì vậy Private Score là chỉ số đại diện chính xác hơn cho hiệu năng thực tế. Khoảng cách so với nhóm giải pháp đứng đầu công khai của cuộc thi (khoảng 0,798--0,804) không đến từ hiện tượng quá khớp mà phản ánh phạm vi có chủ đích của bộ 180 biến hiện tại (chưa bao gồm các đặc trưng tổng hợp theo cửa sổ thời gian và tương tác bậc cao).
+\textbf{Nhận xét:} Private Score (0,78620) gần với kết quả CV (chênh $-0{,}00144$) và hold-out (chênh $-0{,}00188$), tức là CV nội bộ ước lượng khá sát hiệu năng trên dữ liệu mới. Public Score cao hơn hold-out 0,00461; với dữ liệu hiện có, nhóm chưa xác định được nguyên nhân của chênh lệch này. Để tham khảo, đội hạng nhì \texttt{ikiri\_DS} đạt Private AUC 0,80561 với tập biến và hệ mô hình lớn hơn nhiều~\cite{maxwell2018_homecredit_solution}.

@@ -2,9 +2,7 @@
 \label{sec:related}
 
 \subsection{Chấm điểm tín dụng bằng gradient boosting}
-Trong bài toán chấm điểm tín dụng trên dữ liệu dạng bảng, các mô hình Gradient-Boosted Decision Trees (GBDT) như \textbf{XGBoost}~\cite{chen2016_xgboost}, \textbf{LightGBM}~\cite{ke2017_lightgbm} và \textbf{CatBoost}~\cite{prokhorenkova2018_catboost} thường đạt hiệu năng vượt trội so với logistic regression truyền thống nhờ khả năng nắm bắt quan hệ phi tuyến, xử lý tự nhiên giá trị thiếu và kết hợp cả biến số lẫn biến phân loại. Trên thực tế, các hệ thống chấm điểm tín dụng hiện đại không chỉ dựa vào hồ sơ vay tại thời điểm nộp đơn mà còn khai thác dữ liệu lịch sử đa bảng từ các tổ chức tín dụng và giao dịch trước đó.
-
-Ở Hình~\ref{fig:dataset_relationships}, bộ dữ liệu Home Credit~\cite{homecredit2018_dataset} gồm bảng chính \texttt{application\_\{train|test\}.csv} liên kết 1-n với các bảng lịch sử (\texttt{bureau}, \texttt{previous\_application}) và dữ liệu hành vi theo kỳ (\texttt{bureau\_balance}, \texttt{POS\_CASH\_balance}, \texttt{installments\_payments}, \texttt{credit\_card\_balance}) thông qua \texttt{SK\_ID\_CURR}, \texttt{SK\_ID\_BUREAU} và \texttt{SK\_ID\_PREV}. Các thông tin từ những bảng phụ này cần được tổng hợp về cấp độ từng hồ sơ vay trước khi đưa vào mô hình. Khác với nhiều nghiên cứu chỉ đánh giá một mô hình đơn lẻ hoặc thay đổi tập biến theo từng thuật toán, báo cáo này so sánh trực tiếp cả ba họ GBDT (và ensemble của chúng) trên cùng một tập 180 biến cố định với cùng giao thức 5-fold CV.
+Với dữ liệu dạng bảng trong chấm điểm tín dụng, các mô hình Gradient-Boosted Decision Trees (GBDT) như \textbf{XGBoost}~\cite{chen2016_xgboost}, \textbf{LightGBM}~\cite{ke2017_lightgbm} và \textbf{CatBoost}~\cite{prokhorenkova2018_catboost} thường tốt hơn logistic regression truyền thống nhờ học được quan hệ phi tuyến, xử lý được giá trị thiếu và dùng được cả biến số lẫn biến phân loại. Bộ dữ liệu Home Credit~\cite{homecredit2018_dataset} gồm một bảng hồ sơ vay chính và sáu bảng lịch sử (Hình~\ref{fig:dataset_relationships}); các bảng lịch sử được tổng hợp về mức hồ sơ vay trước khi đưa vào mô hình. Báo cáo so sánh ba mô hình GBDT và ensemble của chúng trên cùng tập 180 biến với cùng cách chia 5-fold CV.
 
 \subsubsection{LightGBM}
 LightGBM (Light Gradient Boosting Machine)~\cite{ke2017_lightgbm} hướng tới hiệu năng tính toán cao trên dữ liệu bảng lớn thông qua hai kỹ thuật cốt lõi là thuật toán chia theo biểu đồ tần suất (\textbf{Histogram-based}, Hình~\ref{fig:lgbm-histogram}) và chiến lược phát triển cây theo nút lá (\textbf{leaf-wise}, Hình~\ref{fig:level-vs-leaf}). Thay vì duyệt mọi giá trị liên tục để tìm ngưỡng chia, thuật toán Histogram-based rời rạc hóa các biến số thành từng nhóm (bin), qua đó giảm mạnh chi phí tính toán và bộ nhớ. Khi xây dựng cây, chiến lược leaf-wise luôn chọn nút lá mang lại mức giảm hàm mất mát lớn nhất để tách tiếp, kết hợp với khả năng xử lý trực tiếp giá trị thiếu và 16 biến phân loại ở dạng native.
@@ -23,22 +21,21 @@ LightGBM (Light Gradient Boosting Machine)~\cite{ke2017_lightgbm} hướng tới
 \label{fig:level-vs-leaf}
 \end{figure}
 
-Chính sự kết hợp này giúp LightGBM đạt tốc độ huấn luyện và suy luận nhanh nhất trong ba mô hình, đồng thời giảm độ chệch (bias) hiệu quả do tập trung mở rộng các nhánh cải thiện hàm mất mát rõ rệt nhất. Đổi lại, chiến lược leaf-wise làm tăng phương sai (variance) và dễ gây overfitting nếu cây phát triển quá sâu về một nhánh khi không ràng buộc chặt \texttt{num\_leaves} và \texttt{min\_child\_samples}. Trên bộ dữ liệu 246.008 quan sát phát triển với 180 biến phải chạy lặp qua nhiều cấu hình cross-validation, ưu thế tốc độ khiến LightGBM trở thành mô hình nền (base) phù hợp nhất để thực hiện các thí nghiệm bước đầu gồm dựng baseline (E1), đánh giá đóng góp cộng dồn từng nhóm biến (E2) và so sánh bốn phương án xử lý mất cân bằng lớp (E3), bên cạnh vai trò tham gia so sánh đa mô hình ở E4-E7.
+Chính sự kết hợp này giúp LightGBM đạt tốc độ huấn luyện và suy luận nhanh nhất trong ba mô hình, đồng thời giảm độ chệch (bias) hiệu quả do tập trung mở rộng các nhánh cải thiện hàm mất mát rõ rệt nhất. Đổi lại, chiến lược leaf-wise làm tăng phương sai (variance) và dễ gây overfitting nếu cây phát triển quá sâu về một nhánh khi không ràng buộc chặt \texttt{num\_leaves} và \texttt{min\_child\_samples}. Trên bộ dữ liệu 246.008 quan sát phát triển với 180 biến phải chạy lặp qua nhiều cấu hình cross-validation, ưu thế tốc độ khiến LightGBM trở thành mô hình nền (base) phù hợp nhất để thực hiện các thí nghiệm bước đầu gồm dựng baseline (E1), đánh giá đóng góp cộng dồn từng nhóm biến (E2) và so sánh bốn phương án xử lý mất cân bằng lớp (E3), bên cạnh vai trò tham gia so sánh đa mô hình ở E4-E6.
 
 \subsubsection{XGBoost}
-% XGBoost (Extreme Gradient Boosting)~\cite{chen2016_xgboost} xây dựng chuỗi cây quyết định bằng cách tối ưu hàm mục tiêu dựa trên khai triển Taylor bậc hai (sử dụng cả gradient và hessian) kết hợp thành phần điều chuẩn $L_1$/$L_2$ trực tiếp lên trọng số tại các nút lá. Điểm khác biệt đặc trưng của XGBoost so với LightGBM nằm ở chiến lược phát triển cây theo chiều rộng (\textbf{level-wise} / depth-wise), tức mở rộng đồng đều toàn bộ các nút ở cùng một tầng trước khi đi xuống tầng tiếp theo. Trong thiết lập của báo cáo, mô hình sử dụng phương pháp biểu đồ tần suất \texttt{tree\_method = hist} và mã hóa 16 biến phân loại bằng out-of-fold target encoding ngay bên trong từng fold huấn luyện.
-XGBoost (Extreme Gradient Boosting)~\cite{chen2016_xgboost} xây dựng chuỗi cây quyết định bằng cách tối ưu hàm mục tiêu dựa trên khai triển Taylor bậc hai (sử dụng cả gradient và hessian). Đồng thời, XGBoost còn bổ sung một số kỹ thuật khác giúp mô hình vừa nhanh vừa ổn định:
+XGBoost (Extreme Gradient Boosting)~\cite{chen2016_xgboost} xây dựng lần lượt từng cây quyết định để sửa lỗi của các cây trước, và tối ưu hàm mục tiêu bằng khai triển Taylor bậc hai (dùng cả gradient và hessian). Trong báo cáo này, cây được phát triển theo từng tầng (\textbf{level-wise}): mở rộng hết các nút ở cùng một độ sâu rồi mới xuống tầng tiếp theo. XGBoost còn có một số kỹ thuật giúp mô hình vừa nhanh vừa ổn định:
 
 \begin{itemize}
-    \item Regularization L1/L2 trực tiếp lên trọng số tại các nút lá, giúp kiểm soát độ phức tạp cây và giảm overfitting.
-\item Column subsampling nhằm tăng tính đa dạng giữa các cây, giảm variance và cải thiện khả năng tổng quát hóa.
-\item Sparsity-aware giúp tự động chọn nhánh mặc định cho các quan sát thiếu, đồng thời tăng tốc độ huấn luyện trên dữ liệu thưa.
+    \item \textbf{Regularization L1/L2} trên trọng số nút lá, giúp hạn chế độ phức tạp của cây và giảm overfitting.
+    \item \textbf{Column subsampling:} mỗi cây chỉ dùng một phần số biến, làm các cây đa dạng hơn và giảm variance.
+    \item \textbf{Sparsity-aware split finding:} tự chọn nhánh mặc định cho giá trị thiếu và xử lý nhanh dữ liệu thưa.
 \end{itemize}
 
-Nhờ phát triển cân bằng theo từng tầng, XGBoost cho phép kiểm soát trực tiếp độ phức tạp cây thông qua độ sâu tối đa (\texttt{max\_depth}), từ đó giữ variance thấp hơn nhưng có bias cao hơn so với chiến lược tách theo lá ở cùng số lượng nút lá. Tuy nhiên, cách mở rộng toàn tầng khiến tốc độ huấn luyện của XGBoost chậm hơn LightGBM trên dữ liệu quy mô lớn; đồng thời mô hình khá nhạy với cấu hình siêu tham số và dễ bị overfitting nếu không điều chuẩn kỹ các tham số như \texttt{reg\_alpha} (L1), \texttt{reg\_lambda} (L2), \texttt{min\_child\_weight} và \texttt{learning\_rate}. Việc đưa XGBoost vào thực nghiệm cung cấp đại diện chuẩn mực cho họ GBDT level-wise có điều chuẩn bậc hai mạnh mẽ, tạo đối trọng trực tiếp với LightGBM và CatBoost trên cùng tập 180 biến cố định, đồng thời đóng vai trò thành viên nòng cốt trong nhánh ensemble ở thí nghiệm E5.
+Nhờ phát triển cân bằng theo tầng, độ phức tạp của cây được kiểm soát trực tiếp bằng \texttt{max\_depth}. So với cách tách theo lá ở cùng số lá, mô hình thường có variance thấp hơn nhưng bias cao hơn. Nhược điểm là huấn luyện chậm hơn LightGBM trên dữ liệu lớn và cần chỉnh cẩn thận các siêu tham số như \texttt{reg\_alpha}, \texttt{reg\_lambda}, \texttt{min\_child\_weight} và \texttt{learning\_rate}.
 
 \subsubsection{CatBoost}
-CatBoost~\cite{prokhorenkova2018_catboost} tạo nên sự khác biệt rõ rệt nhờ sử dụng cấu trúc \textbf{cây quyết định đối xứng (oblivious trees / symmetric trees)}, minh họa ở Hình~\ref{fig:oblivious-vs-regular}. Trong mỗi cây đối xứng, toàn bộ các nút ở cùng một độ sâu đều sử dụng chung một biến và cùng một ngưỡng cắt, thay vì tách độc lập từng nhánh như cây thông thường.
+Điểm khác biệt của CatBoost~\cite{prokhorenkova2018_catboost} là dùng \textbf{cây đối xứng (oblivious tree)}, minh họa ở Hình~\ref{fig:oblivious-vs-regular}: tất cả các nút ở cùng một độ sâu dùng chung một biến và một ngưỡng chia.
 
 \begin{figure}[htbp]
 \centering
@@ -47,122 +44,60 @@ CatBoost~\cite{prokhorenkova2018_catboost} tạo nên sự khác biệt rõ rệ
 \label{fig:oblivious-vs-regular}
 \end{figure}
 
-Cấu trúc cây đối xứng hoạt động như một cơ chế điều chuẩn tự nhiên giúp CatBoost chống overfitting tốt, cho kết quả ổn định ngay cả ở cấu hình mặc định và khai thác trực tiếp 16 biến phân loại của bộ dữ liệu mà không cần bước target encoding bên ngoài. Tuy vậy, nhược điểm lớn nhất của CatBoost là tốc độ huấn luyện chậm nhất trong ba mô hình, khiến chi phí thời gian tăng mạnh khi tối ưu siêu tham số qua nhiều trial. Việc lựa chọn CatBoost cho bài toán này mang lại một kiến trúc cây và cơ chế xử lý biến phân loại khác biệt hoàn toàn so với XGBoost và LightGBM, qua đó giúp so sánh khách quan ba họ GBDT phổ biến (RQ2), kiểm chứng mức độ đồng thuận biến quan trọng giữa các cấu trúc cây khác nhau (RQ4) và tăng tính đa dạng cho mô hình stacking.
-
+Cấu trúc đối xứng đóng vai trò như một dạng regularization, giúp CatBoost hạn chế overfitting, cho kết quả ổn định ngay cả với cấu hình mặc định. CatBoost cũng nhận trực tiếp 16 biến phân loại mà không cần target encoding bên ngoài. Nhược điểm là huấn luyện chậm nhất trong ba mô hình. Mô hình này được đưa vào để có thêm một cách xây cây và xử lý biến phân loại khác với hai mô hình còn lại.
 
 \subsection{Mất cân bằng lớp}
-Dữ liệu tín dụng thường có tỷ lệ vỡ nợ thấp (khoảng 8,07\% trong bộ dữ liệu này), khiến mô hình dễ thiên lệch về lớp đa số nếu không có cơ chế điều chỉnh. Các hướng xử lý phổ biến gồm nhóm phương pháp mức dữ liệu (như random undersampling hoặc oversampling tổng hợp \textbf{SMOTE} / \textbf{SMOTENC}~\cite{chawla2002_smote}) và nhóm phương pháp mức thuật toán thông qua trọng số lớp (\texttt{class\_weight} / \texttt{scale\_pos\_weight}). Trong báo cáo này, bốn biến thể (\texttt{none}, \texttt{class\_weight}, \texttt{undersample}, \texttt{smotenc}) sẽ được thử nghiệm có kiểm soát trong phạm vi từng fold ở thí nghiệm E3, nhằm lựa chọn phương án phù hợp trước khi tối ưu hyperparameters các bước sau.
-
+Dữ liệu tín dụng thường có tỷ lệ vỡ nợ thấp (khoảng 8,07\% trong bộ dữ liệu này), nên mô hình dễ thiên về lớp đa số. Có hai hướng xử lý phổ biến~\cite{he2009_imbalanced_learning}:
 \begin{itemize}
-    \item \textbf{none}: Không áp dụng cơ chế điều chỉnh nào.
-    \item \textbf{class\_weight}: Sử dụng trọng số lớp để cân bằng tỷ lệ giữa các lớp.
-    \item \textbf{undersample}: Giảm số lượng mẫu của lớp đa số để cân bằng với lớp thiểu số.
-    \item \textbf{smotenc}: Áp dụng kỹ thuật SMOTE để sinh thêm mẫu cho lớp thiểu số, đồng thời xử lý các biến phân loại.
+    \item \textbf{Xử lý ở mức dữ liệu:} giảm bớt mẫu lớp đa số (random undersampling) hoặc sinh thêm mẫu lớp thiểu số bằng \textbf{SMOTE} / \textbf{SMOTENC}~\cite{chawla2002_smote}.
+    \item \textbf{Xử lý ở mức thuật toán:} tăng trọng số cho lớp thiểu số (\texttt{class\_weight} / \texttt{scale\_pos\_weight}).
 \end{itemize}
 
 \subsection{Calibration}
 \label{subsec:theory-calibration}
-Hiệu năng của một mô hình chấm điểm tín dụng cần được xem xét trên hai phương diện độc lập: \textbf{khả năng xếp hạng} (phân tách khách hàng rủi ro cao và thấp) và \textbf{độ hiệu chuẩn xác suất} (mức độ khớp giữa xác suất dự đoán $\hat{p}$ và tần suất vỡ nợ thực nghiệm $P(y=1 \mid \hat{p}=p)$)~\cite{niculescu2005_probabilities,guo2017_calibration}. Trong bài toán tín dụng, xác suất vỡ nợ (Probability of Default) được dùng trực tiếp để chọn ngưỡng phê duyệt theo chi phí và ước lượng tổn thất kỳ vọng; đặc biệt khi mô hình huấn luyện với \texttt{class\_weight} hoặc tái lấy mẫu, xác suất đầu ra thô bị biến dạng thang đo nghiêm trọng nên cần một bước hiệu chuẩn hậu xử lý đơn điệu (monotone post-processing) để khôi phục ý nghĩa xác suất mà không phá vỡ thứ hạng đã học.
-Báo cáo khảo sát hai phương pháp hiệu chuẩn kinh điển:
+Một mô hình chấm điểm tín dụng cần được đánh giá trên hai mặt: \textbf{khả năng xếp hạng} (phân biệt khách hàng rủi ro cao và thấp) và \textbf{độ hiệu chuẩn xác suất} (xác suất dự đoán $\hat{p}$ có khớp với tỷ lệ vỡ nợ thực tế hay không)~\cite{niculescu2005_probabilities,guo2017_calibration}. Khi huấn luyện với \texttt{class\_weight} hoặc resampling, xác suất đầu ra thường bị lệch so với thực tế, nên cần thêm bước hiệu chuẩn. Báo cáo khảo sát hai phương pháp:
 \begin{itemize}
-    \item \textbf{Platt scaling}~\cite{platt1999_calibration} là phương pháp hiệu chuẩn tham số, giả định mối quan hệ giữa đầu ra mô hình và xác suất hiệu chuẩn tuân theo dạng hàm sigmoid. Trên xác suất thô $\hat{p}$ (được chặn biên trong $[\epsilon, 1-\epsilon]$ với $\epsilon = 10^{-6}$), phương pháp chuyển sang không gian log-odds $z = \mathrm{logit}(\hat{p}) = \log\frac{\hat{p}}{1-\hat{p}}$ và ước lượng hai tham số $(a, b)$ bằng hồi quy logistic không điều chuẩn ($C = 10^6$):
+    \item \textbf{Platt scaling}~\cite{platt1999_calibration} giả định quan hệ có dạng sigmoid, và chỉ cần ước lượng hai tham số $(a, b)$ bằng hồi quy logistic trên $\mathrm{logit}(\hat{p})$:
     \begin{equation*}
         \hat{p}_{\text{Platt}} = \frac{1}{1 + \exp\big(-(a \cdot \mathrm{logit}(\hat{p}) + b)\big)}.
     \end{equation*}
-    Ưu điểm của Platt scaling là chỉ có hai tham số, mượt và rất ít nguy cơ overfitting; tuy nhiên hiệu quả sẽ bị giới hạn nếu sai lệch hiệu chuẩn của mô hình không có dạng sigmoid.
-    \item \textbf{Isotonic regression}~\cite{zadrozny2002_calibration} là phương pháp hiệu chuẩn phi tham số, tìm hàm $g$ đơn điệu không giảm tối thiểu hóa sai số bình phương trên tập khớp:
+    Phương pháp đơn giản, ít bị overfitting và giữ nguyên thứ hạng (khi $a>0$), nhưng kém hiệu quả nếu sai lệch không có dạng sigmoid.
+    \item \textbf{Isotonic regression}~\cite{zadrozny2002_calibration} tìm một hàm $g$ không giảm sao cho sai số bình phương nhỏ nhất:
     \begin{equation*}
-        \min_{g} \sum_{i=1}^{N} \big(y_i - g(\hat{p}_i)\big)^2 \quad \text{sao cho } g(\hat{p}_i) \le g(\hat{p}_j) \text{ khi } \hat{p}_i \le \hat{p}_j, \quad g(\hat{p}_i) \in [0, 1].
+        \min_{g} \sum_{i=1}^{N} \big(y_i - g(\hat{p}_i)\big)^2 \quad \text{với } g(\hat{p}_i) \le g(\hat{p}_j) \text{ khi } \hat{p}_i \le \hat{p}_j.
     \end{equation*}
-    Do không áp đặt giả định dạng hàm tham số, Isotonic regression có thể chỉnh được các dạng lệch phức tạp hơn Platt scaling, đặc biệt hữu ích khi bộ phân loại đầu vào đã là một mô hình logistic như nhánh stacking. Đổi lại, đầu ra của Isotonic regression là hàm bậc thang rời rạc (tạo ra các giá trị đồng hạng làm giảm nhẹ độ mịn của điểm xếp hạng) và đòi hỏi cỡ mẫu huấn luyện đủ lớn để tránh bám nhiễu.
+    Phương pháp linh hoạt hơn Platt scaling nhưng cần đủ dữ liệu. Vì đầu ra là hàm bậc thang nên nhiều quan sát nhận cùng một giá trị, có thể làm các độ đo xếp hạng giảm nhẹ.
 \end{itemize}
-Để đánh giá công bằng hiệu chuẩn trên tập development mà không rơi vào tình trạng tự khớp trên chính nhãn kiểm định, các bộ hiệu chuẩn được đánh giá theo cơ chế \textbf{cross-fitted} trên dự đoán out-of-fold (OOF): bộ hiệu chuẩn áp dụng cho fold $k$ chỉ được fit trên OOF của bốn fold còn lại. Chất lượng hiệu chuẩn được trực quan hóa qua \textbf{reliability diagram}, trong đó các quan sát được chia thành 15 nhóm đồng lượng (quantile bins) theo thứ tự $\hat{p}$ để so sánh xác suất dự đoán trung bình với tỷ lệ vỡ nợ thực tế so với đường chéo lý tưởng $y = x$.
-\subsection{Giải thích mô hình}
-\label{subsec:theory-explain}
-Trong lĩnh vực tài chính tín dụng, năng lực dự đoán cao chưa đủ để triển khai mô hình nếu thiếu khả năng giải thích ở cả hai cấp độ: giải thích \textbf{toàn cục} nhằm kiểm chứng mô hình khai thác đúng tín hiệu kinh tế hợp lý, và giải thích \textbf{cục bộ} nhằm cung cấp lý do cụ thể (reason codes) khi một quan sát bị từ chối hoặc chấp thuận. Độ quan trọng truyền thống dựa trên cây (gain importance) đo tổng mức cải thiện hàm mất mát khi phân tách trên từng biến, thuận tiện để đánh giá tổng quan nhưng không cho biết chiều tác động tăng hay giảm rủi ro đối với từng quan sát cụ thể và có thang giá trị không thể so sánh trực tiếp giữa các thư viện GBDT khác nhau.
-Để khắc phục hạn chế này, báo cáo áp dụng phương pháp \textbf{SHAP (SHapley Additive exPlanations)}~\cite{lundberg2017_shap} với thuật toán \textbf{TreeSHAP}~\cite{lundberg2020_tree_shap} cho mô hình cây. Dựa trên lý thuyết trò chơi hợp tác, giá trị Shapley phân bổ phần chênh lệch giữa dự đoán của một quan sát cụ thể và giá trị kỳ vọng nền về cho từng biến đầu vào theo đẳng thức cộng tính chính xác trên thang log-odds:
-\begin{equation*}
-    f(x) = \mathrm{logit}\big(\hat{p}(x)\big) = \phi_0 + \sum_{j=1}^{M} \phi_j(x),
-\end{equation*}
-trong đó $\phi_0 = \mathbb{E}[f(X)]$ là giá trị log-odds nền và $\phi_j(x)$ là đóng góp biên của biến thứ $j$ ($M = 180$ biến). Giá trị $\phi_j(x) > 0$ đẩy log-odds rủi ro vỡ nợ tăng lên, còn $\phi_j(x) < 0$ kéo rủi ro giảm xuống; ở mức toàn cục, mức ảnh hưởng của biến $j$ được tổng hợp bằng trung bình độ lớn tuyệt đối $\frac{1}{N}\sum_{i=1}^{N} |\phi_j(x_i)|$ và tỷ trọng đóng góp trên tổng tín hiệu. Thuật toán TreeSHAP khai thác trực tiếp cấu trúc cây để tính chính xác các giá trị $\phi_j(x)$ trong thời gian đa thức thay vì phải xấp xỉ lấy mẫu. Cần lưu ý rằng khi mô hình được huấn luyện với \texttt{class\_weight}, giá trị nền $\phi_0$ phản ánh tỷ lệ tiên nghiệm đã tái trọng số chứ không phải base rate gốc 8,07\%, do đó độ lớn $\phi_j(x)$ cần được diễn giải trên thang log-odds trọng số thay vì quy đổi trực tiếp sang xác suất hiệu chuẩn.
-Bên cạnh phân tích trên một mô hình đơn lẻ, các thuật toán GBDT khác nhau có thể chia sẻ tín hiệu giữa những biến có tương quan cao theo những thứ tự khác nhau. Vì vậy, báo cáo bổ sung phân tích \textbf{đồng thuận liên mô hình} (cross-model agreement) trên bảng độ quan trọng của LightGBM, XGBoost và CatBoost nhằm kiểm tra mức độ ổn định của kết luận về biến quan trọng theo hai cấp độ: nhất quán thứ hạng toàn cục (tương quan hạng Spearman) và độ trùng khớp tập biến dẫn đầu (chỉ số Jaccard top-$k$).
+Để đánh giá công bằng, calibration được làm theo kiểu \textbf{cross-fitted}: bộ hiệu chuẩn áp dụng cho fold $k$ chỉ được fit trên dự đoán OOF của bốn fold còn lại. Kết quả được minh họa bằng \textbf{reliability diagram}: các quan sát được chia thành 15 nhóm có số lượng bằng nhau theo $\hat{p}$, rồi so sánh xác suất dự đoán trung bình với tỷ lệ vỡ nợ thực tế của từng nhóm.
 
 \subsection{Metrics}
 \label{subsec:metrics}
-Bên cạnh độ đo chính \textbf{ROC-AUC} đã được định nghĩa ở Mục~2.3.3, các thí nghiệm E1--E7 sử dụng các thước đo và kiểm định thống kê dưới đây. Về tổng hợp độ biến thiên, các thí nghiệm đơn seed (E1--E4) báo cáo \texttt{mean $\pm$ std} trên 5 fold, còn các thí nghiệm đa seed (E5--E6) lấy trung bình 5 fold của từng seed rồi tổng hợp \texttt{mean $\pm$ std} qua 3 seed (\texttt{42, 43, 44}).
+Ngoài độ đo chính \textbf{ROC-AUC} đã được định nghĩa ở phần Xác định bài toán, các thí nghiệm dùng thêm các độ đo ở Bảng~\ref{tab:metrics}. Các thí nghiệm E1-E4 báo cáo \texttt{mean $\pm$ std} trên 5 fold; E5-E6 lấy trung bình 5 fold của từng seed rồi tổng hợp qua 3 seed (\texttt{42, 43, 44}).
 
-\subsubsection{Hệ số Gini}
-\begin{itemize}
-    \item \textbf{Công thức:} $\mathrm{Gini} = 2 \cdot \mathrm{AUC} - 1$.
-    \item \textbf{Hướng tối ưu và mốc tham chiếu:} Càng cao càng tốt; mô hình ngẫu nhiên đạt $\mathrm{Gini} = 0$, phân loại hoàn hảo đạt $\mathrm{Gini} = 1$.
-    \item \textbf{Vai trò:} Thước đo quen thuộc trong chấm điểm tín dụng nhằm biểu thị trực tiếp mức độ vượt trội của khả năng xếp hạng so với đoán ngẫu nhiên.
-\end{itemize}
-
-\subsubsection{Chỉ số Kolmogorov-Smirnov (KS)}
-\begin{itemize}
-    \item \textbf{Công thức:} $\mathrm{KS} = \max_{t} \big|\mathrm{TPR}(t) - \mathrm{FPR}(t)\big|$.
-    \item \textbf{Hướng tối ưu và mốc tham chiếu:} Càng cao càng tốt, nằm trong $[0, 1]$.
-    \item \textbf{Vai trò:} Đo khoảng cách tách biệt cực đại giữa hàm phân phối tích lũy điểm dự đoán của lớp vỡ nợ và lớp không vỡ nợ trên toàn dải ngưỡng $t$.
-\end{itemize}
-
-\subsubsection{PR-AUC (Average Precision)}
-\begin{itemize}
-    \item \textbf{Định nghĩa:} Diện tích dưới đường cong Precision-Recall (tính bằng \texttt{average\_precision\_score}).
-    \item \textbf{Hướng tối ưu và mốc tham chiếu:} Càng cao càng tốt; mốc cơ sở (baseline) của bộ phân loại ngẫu nhiên bằng đúng tỷ lệ vỡ nợ thực nghiệm $\bar{y} \approx 0{,}08073$.
-    \item \textbf{Vai trò:} Nhạy hơn ROC-AUC đối với hiệu năng phát hiện lớp thiểu số trong điều kiện mất cân bằng lớp.
-\end{itemize}
-
-\subsubsection{Brier score}
-\begin{itemize}
-    \item \textbf{Công thức:} $\mathrm{Brier} = \frac{1}{N} \sum_{i=1}^{N} (\hat{p}_i - y_i)^2$.
-    \item \textbf{Hướng tối ưu và mốc tham chiếu:} Càng thấp càng tốt; mốc cơ sở của mô hình dự đoán hằng số $\hat{p}_i = \bar{y}$ là $\bar{y}(1 - \bar{y}) \approx 0{,}07421$.
-    \item \textbf{Vai trò:} Quy tắc tính điểm chuẩn (proper scoring rule) đánh giá đồng thời độ chính xác và độ hiệu chuẩn của xác suất dự đoán.
-\end{itemize}
-
-\subsubsection{Log loss}
-\begin{itemize}
-    \item \textbf{Công thức:} $\mathrm{LogLoss} = -\frac{1}{N}\sum_{i=1}^{N}\big[y_i \log \hat{p}_i + (1 - y_i)\log(1 - \hat{p}_i)\big]$ (với $\hat{p}_i$ chặn biên trong $[\epsilon, 1-\epsilon]$, $\epsilon = 10^{-6}$).
-    \item \textbf{Hướng tối ưu:} Càng thấp càng tốt.
-    \item \textbf{Vai trò:} Đánh giá chất lượng phân phối xác suất dự đoán (phạt nặng các dự đoán sai có độ tin cậy cao) và làm hàm mục tiêu chọn trọng số trong \texttt{weighted\_average}.
-\end{itemize}
-
-\subsubsection{Expected Calibration Error (ECE)}
-\begin{itemize}
-    \item \textbf{Công thức:} Sắp xếp các quan sát theo $\hat{p}_i$ và chia thành $M = 15$ nhóm đồng lượng (equal-count / quantile bins) $B_1, \dots, B_M$ trùng với phân hoạch của reliability diagram:
-    \begin{equation*}
-        \mathrm{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{N} \big|\bar{y}_{B_m} - \bar{p}_{B_m}\big|,
-    \end{equation*}
-    trong đó $\bar{y}_{B_m}$ là tỷ lệ vỡ nợ thực tế và $\bar{p}_{B_m}$ là xác suất dự đoán trung bình trong nhóm $B_m$.
-    \item \textbf{Hướng tối ưu:} Càng thấp càng tốt (lý tưởng bằng $0$).
-    \item \textbf{Vai trò:} Định lượng trực tiếp sai số hiệu chuẩn thang xác suất trước và sau E6.
-\end{itemize}
-
-\subsubsection{Precision, Recall và F1-score theo ngưỡng quyết định}
-\begin{itemize}
-    \item \textbf{Định nghĩa:} Chuyển xác suất sang nhãn nhị phân $\hat{y}_i = \mathbb{I}(\hat{p}_i \ge t)$ tại tập ngưỡng $t \in \{0{,}1;\, 0{,}2;\, 0{,}3;\, 0{,}4;\, 0{,}5\}$ rồi tính:
-    \begin{equation*}
-        \mathrm{Precision} = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FP}}, \qquad \mathrm{Recall} = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FN}}, \qquad \mathrm{F1} = \frac{2 \cdot \mathrm{Precision} \cdot \mathrm{Recall}}{\mathrm{Precision} + \mathrm{Recall}}.
-    \end{equation*}
-    \item \textbf{Hướng tối ưu:} Càng cao càng tốt (cân bằng đánh đổi giữa Precision và Recall tùy bài toán).
-    \item \textbf{Vai trò:} Xác định điểm vận hành thực tế sau calibration, do với tỷ lệ vỡ nợ trong dataset là $\approx$ 8,07\%, ngưỡng mặc định $0{,}5$ thường cho Recall rất thấp.
-\end{itemize}
+\begin{table}[htbp]
+\centering
+\caption{Các độ đo bổ sung}
+\label{tab:metrics}
+\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{
+    >{\raggedright\arraybackslash}p{0.17\linewidth}
+    >{\raggedright\arraybackslash}p{0.42\linewidth}
+    >{\raggedright\arraybackslash}p{0.32\linewidth}
+}
+\hline
+\textbf{Độ đo} & \textbf{Công thức / định nghĩa} & \textbf{Ý nghĩa} \\
+\hline
+Gini & $2 \cdot \mathrm{AUC} - 1$ & Càng cao càng tốt; bằng 0 khi đoán ngẫu nhiên \\
+KS & $\max_{t} \big|\mathrm{TPR}(t) - \mathrm{FPR}(t)\big|$ & Càng cao càng tốt; mức tách biệt lớn nhất giữa hai lớp \\
+PR-AUC & Diện tích dưới đường Precision-Recall (average precision) & Càng cao càng tốt; đoán ngẫu nhiên đạt khoảng 0,0807 \\
+Brier score & $\frac{1}{N} \sum_{i} (\hat{p}_i - y_i)^2$ & Càng thấp càng tốt; dự đoán hằng số đạt khoảng 0,0742 \\
+Log loss & $-\frac{1}{N}\sum_{i}\big[y_i \log \hat{p}_i + (1 - y_i)\log(1 - \hat{p}_i)\big]$ & Càng thấp càng tốt; phạt nặng dự đoán sai nhưng tự tin \\
+ECE & $\sum_{m=1}^{15} \frac{|B_m|}{N} \big|\bar{y}_{B_m} - \bar{p}_{B_m}\big|$, với $B_m$ là 15 nhóm có số quan sát bằng nhau & Càng thấp càng tốt; sai số hiệu chuẩn \\
+Precision, Recall, F1 & $\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FP}}$, \; $\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}}$, \; $\frac{2 \cdot P \cdot R}{P + R}$ & Tính tại các ngưỡng 0,1 đến 0,5; ngưỡng 0,5 thường cho Recall thấp do tỷ lệ vỡ nợ nhỏ \\
+\hline
+\end{tabular}
+\end{table}
 
 \subsubsection{Kiểm định DeLong}
-\begin{itemize}
-    \item \textbf{Định nghĩa và công thức:} Kiểm định thống kê hai phía~\cite{delong1988_comparing} cho hiệu $\Delta\mathrm{AUC} = \mathrm{AUC}_A - \mathrm{AUC}_B$ giữa hai mô hình trên cùng tập quan sát, cài đặt theo thuật toán midrank $O(n \log n)$ của Sun và Xu~\cite{sun2014_fast_delong}. Từ giá trị vị trí cấu trúc $V_{10}$ (trên $m$ quan sát dương) và $V_{01}$ (trên $n$ quan sát âm), ước lượng ma trận hiệp phương sai $\Sigma = \frac{1}{m}\mathrm{Cov}(V_{10}) + \frac{1}{n}\mathrm{Cov}(V_{01})$ và tính:
-    \begin{equation*}
-        z = \frac{\mathrm{AUC}_A - \mathrm{AUC}_B}{\sqrt{\Sigma_{11} + \Sigma_{22} - 2\Sigma_{12}}}, \qquad p = \mathrm{erfc}\!\left(\frac{|z|}{\sqrt{2}}\right).
-    \end{equation*}
-    \item \textbf{Tiêu chí kết luận:} Khác biệt có ý nghĩa thống kê khi $p < \alpha = 0{,}05$.
-    \item \textbf{Vai trò:} Xác nhận sự hơn kém về ROC-AUC giữa các mô hình đơn và ensemble trong E5 và trên tập hold-out.
-\end{itemize}
-
-\subsubsection{Tương quan hạng Spearman và chỉ số Jaccard top-$k$}
-\begin{itemize}
-    \item \textbf{Công thức:} Với hai bảng xếp hạng độ quan trọng biến $A$ và $B$ trên hợp toàn bộ 180 biến (gán $0$ cho biến vắng mặt), tương quan hạng Spearman là hệ số tương quan Pearson tính trên thứ hạng trung bình của hai vectơ; còn độ chồng lấp trên $k$ biến đứng đầu ($k \in \{10, 20, 50, 100\}$) được đo bằng chỉ số Jaccard:
-    \begin{equation*}
-        J_k(A, B) = \frac{|A_k \cap B_k|}{|A_k \cup B_k|}.
-    \end{equation*}
-    \item \textbf{Hướng tối ưu:} Càng gần $1$ thể hiện mức độ đồng thuận giữa các mô hình càng cao.
-    \item \textbf{Vai trò:} Trả lời câu hỏi RQ4 ở thí nghiệm E7 ở cả cấp độ toàn cục (Spearman) và tập biến dẫn đầu (Jaccard@$k$).
-\end{itemize}
+Kiểm định DeLong~\cite{delong1988_comparing} dùng để xem chênh lệch ROC-AUC giữa hai mô hình trên cùng một tập quan sát có ý nghĩa thống kê hay không. Báo cáo dùng thuật toán tính nhanh của Sun và Xu~\cite{sun2014_fast_delong} và coi chênh lệch là có ý nghĩa khi $p < 0{,}05$.

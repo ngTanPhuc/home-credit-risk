@@ -2,13 +2,18 @@
 \label{sec:conclusion}
 
 \subsection*{Kết luận}
-Đối với RQ1, đóng góp của feature phụ cần được đánh giá theo mức cải thiện tăng thêm so với cấu hình nền; việc thêm feature chỉ có ý nghĩa khi lợi ích đó tương xứng với chi phí dữ liệu và độ phức tạp mô hình. Kết quả E2 là căn cứ để xác định nhóm feature nào đáp ứng tiêu chí này.
+Đối với RQ1, cả sáu nhóm biến được thêm vào ở E2 đều làm ROC-AUC tăng so với bước liền trước (Bảng~\ref{tab:ablation}).
 
 Đối với RQ2, sau khi tinh chỉnh, XGBoost là mô hình đơn có ROC-AUC trên OOF cao nhất ($0{,}78718$), tiếp theo là CatBoost ($0{,}78615$) và LightGBM ($0{,}78413$); \texttt{stacking} đạt $0{,}78783$, còn \texttt{weighted\_average} suy biến về LightGBM (Bảng~\ref{tab:e5-b2}). Mức tăng của \texttt{stacking} so với XGBoost chỉ là $0{,}00065$ trên OOF và không còn ý nghĩa thống kê trên tập hold-out (DeLong $p = 0{,}7307$), trong khi chênh lệch so với CatBoost và LightGBM vẫn có ý nghĩa ở mức $0{,}05$ (Bảng~\ref{tab:b4-delong}). Về chất lượng xác suất, ba mô hình đơn bị lệch thang do \texttt{class\_weight}, nhưng sau Platt hoặc isotonic có Brier và ECE xấp xỉ nhau (Bảng~\ref{tab:e6-cal}). Cặp chốt \texttt{stacking + isotonic} đạt ROC-AUC $0{,}78808$, KS $0{,}43345$, Brier $0{,}06572$ và ECE $0{,}00383$ trên tập hold-out; XGBoost kết hợp isotonic cho kết quả gần như tương đương (Bảng~\ref{tab:b3-holdout}).
 
-Đối với RQ3, cân bằng lớp chủ yếu làm thay đổi thang xác suất dự đoán hơn là thứ hạng phân biệt giữa các quan sát; vì vậy cần đánh giá riêng khả năng xếp hạng và chất lượng xác suất. Tuning có thể cải thiện mô hình trong giới hạn ngân sách và không gian tìm kiếm đã chọn, nên kết quả E4 không đại diện cho tối ưu toàn cục.
-
-Đối với RQ4, ba mô hình GBDT đồng thuận khá cao về thứ hạng tổng thể của độ quan trọng biến, với tương quan Spearman từ $0{,}798$ đến $0{,}945$, nhưng đồng thuận thấp hơn ở nhóm biến dẫn đầu: Jaccard@10 chỉ từ $0{,}176$ đến $0{,}538$ và Jaccard@20 từ $0{,}379$ đến $0{,}600$ (Bảng~\ref{tab:e7-agreement}). Do đó, không nên xem thứ hạng chi tiết của một mô hình là đại diện cho cả ba. Phân tích TreeSHAP, thực hiện riêng trên LightGBM, cho thấy \texttt{APP\_EXT\_SOURCE\_MEAN} có đóng góp lớn nhất ($11{,}62\%$ tổng $|\text{SHAP}|$); kết quả này không trực tiếp giải thích mô hình \texttt{stacking} đã chốt.
+Đối với RQ3, \texttt{class\_weight} và \texttt{undersample} gần như không làm đổi ROC-AUC so với \texttt{none} ($+0{,}00084$ và $-0{,}00083$) nhưng làm xác suất dự đoán lệch thang rõ rệt, còn \texttt{smotenc} làm ROC-AUC giảm mạnh ($-0{,}08716$) (Bảng~\ref{tab:imbalance}). Vì vậy cần đánh giá riêng khả năng xếp hạng và chất lượng xác suất. Tuning giúp cả ba mô hình tăng ROC-AUC (Bảng~\ref{tab:tuning}), nhưng chỉ trong ngân sách và không gian tìm kiếm đã chọn, nên chưa phải kết quả tối ưu nhất có thể.
 
 \subsection*{Hướng phát triển}
-Các hướng tiếp theo gồm đánh giá trên split bổ sung, chạy nhiều seed, hoàn thiện phân tích calibration và giải thích mô hình.
+Các hướng tiếp theo gồm:
+\begin{itemize}
+    \item Bổ sung các biến theo cửa sổ thời gian (\texttt{WIN\_}) từ các bảng lịch sử.
+    \item So sánh các cách xử lý mất cân bằng lớp trên cả XGBoost và CatBoost, không chỉ LightGBM.
+    \item Dùng nested cross-validation để ước lượng khách quan hơn ROC-AUC sau tuning.
+    \item Kiểm tra tính công bằng của mô hình đối với các biến giới tính và độ tuổi~\cite{kozodoi2022_fairness}.
+    \item Đánh giá trên cách chia dữ liệu theo thời gian nếu có được thời điểm nộp hồ sơ.
+\end{itemize}

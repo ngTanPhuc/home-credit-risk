@@ -2,7 +2,7 @@
 \section{Cấu hình và lệnh tái lập}
 
 \subsection*{Môi trường}
-Môi trường được quản lý bằng \texttt{uv} với Python 3.14.4. Các phiên bản thư viện được khóa trong \texttt{uv.lock}, gồm LightGBM 4.7.0, XGBoost 3.4.1, CatBoost 1.2.10, scikit-learn 1.9.1, Optuna 5.0.0, SHAP 0.54.1, imbalanced-learn 0.14.2, NumPy 2.5.4, pandas 3.1.1 và MLflow 3.18.0.
+Môi trường được quản lý bằng \texttt{uv} với Python 3.14.4. Các phiên bản thư viện được khóa trong \texttt{uv.lock}, gồm LightGBM 4.7.0, XGBoost 3.4.1, CatBoost 1.2.10, scikit-learn 1.9.1, Optuna 5.0.0, imbalanced-learn 0.14.2, NumPy 2.5.4, pandas 3.1.1 và MLflow 3.18.0.
 
 \subsection*{Lệnh thực nghiệm}
 Dữ liệu được tạo bằng cách chạy lần lượt bốn notebook từ \texttt{01} đến \texttt{04} trong thư mục \texttt{notebooks/}. Các lệnh sau được chạy từ thư mục gốc của dự án. Lệnh đánh giá hold-out chỉ được chạy một lần, sau khi đã chốt mô hình và bộ hiệu chuẩn.
@@ -31,11 +31,6 @@ uv run python -m src.evaluation.calibration_eval \
 # Final hold-out evaluation (run once)
 uv run python -m src.evaluation.holdout \
     --config configs/experiments/holdout_final.yaml --confirm-final
-# E7: SHAP analysis and model agreement
-uv run python -m src.explain.shap_analysis \
-    --config configs/experiments/E7_explain.yaml
-uv run python -m src.explain.agreement \
-    --config configs/experiments/E7_explain.yaml
 # Kaggle submission
 uv run python -m src.evaluation.submit \
     --config configs/experiments/holdout_final.yaml --save-model
