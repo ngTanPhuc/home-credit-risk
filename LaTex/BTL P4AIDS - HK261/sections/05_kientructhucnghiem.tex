@@ -1,18 +1,18 @@
 \section{Kiến trúc thực nghiệm}
 \label{sec:method}
 
-Chương này trình bày thiết kế của giai đoạn mô hình hóa: các câu hỏi nghiên cứu, giao thức đánh giá dùng chung và cấu hình của sáu thí nghiệm E1-E6. Các thí nghiệm dùng chung dữ liệu, cách chia và độ đo, mỗi thí nghiệm tập trung vào một yếu tố để dễ so sánh kết quả.
+Chương này trình bày thiết kế của giai đoạn mô hình hóa: các mục tiêu nghiên cứu, giao thức đánh giá dùng chung và cấu hình của sáu thí nghiệm E1-E6. Các thí nghiệm dùng chung dữ liệu, cách chia và độ đo, mỗi thí nghiệm tập trung vào một yếu tố để dễ so sánh kết quả.
 
 % ============================================================
-\subsection{Câu hỏi nghiên cứu}
-\label{subsec:research-questions}
+\subsection{Mục tiêu thử nghiệm}
+\label{subsec:objectives}
 
-Báo cáo trả lời ba câu hỏi nghiên cứu (RQ). Bảng~\ref{tab:rq-map} ánh xạ từng câu hỏi với thí nghiệm và phần kết quả tương ứng.
+Báo cáo tập trung vào ba mục tiêu thử nghiệm O1--O3. Bảng~\ref{tab:objectives-method-map} ánh xạ từng mục tiêu với thí nghiệm và phần kết quả tương ứng.
 
 \begin{table}[htbp]
 \centering
-\caption{Ánh xạ câu hỏi nghiên cứu với các thí nghiệm và kết quả}
-\label{tab:rq-map}
+\caption{Ánh xạ mục tiêu thử nghiệm với các thí nghiệm và kết quả}
+\label{tab:objectives-method-map}
 \small
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{
@@ -22,13 +22,13 @@ Báo cáo trả lời ba câu hỏi nghiên cứu (RQ). Bảng~\ref{tab:rq-map} 
     >{\raggedright\arraybackslash}p{0.23\linewidth}
 }
 \hline
-\textbf{Mã} & \textbf{Câu hỏi} & \textbf{Thí nghiệm} & \textbf{Kết quả} \\
+\textbf{Mã} & \textbf{Mục tiêu} & \textbf{Thí nghiệm} & \textbf{Kết quả} \\
 \hline
-RQ1 & Các bảng lịch sử đóng góp thêm bao nhiêu so với việc chỉ dùng bảng hồ sơ vay chính?
+O1 & Các bảng lịch sử đóng góp thêm bao nhiêu so với việc chỉ dùng bảng hồ sơ vay chính?
     & E2 & Bảng~\ref{tab:ablation} \\
-RQ2 & Sau khi tinh chỉnh, ba mô hình GBDT và ensemble khác nhau ra sao về khả năng phân biệt và chất lượng xác suất?
+O2 & Sau khi tinh chỉnh, ba mô hình GBDT và ensemble khác nhau ra sao về khả năng phân biệt và chất lượng xác suất?
     & E5-E6 & Hình~\ref{fig:e5-roc-pr}, \ref{fig:e6-reliability}, \ref{fig:holdout-reliability} \\
-RQ3 & Kỹ thuật xử lý mất cân bằng lớp và chiến lược tinh chỉnh siêu tham số nào phù hợp?
+O3 & Kỹ thuật xử lý mất cân bằng lớp và chiến lược tinh chỉnh siêu tham số nào phù hợp?
     & E3-E4 & Bảng~\ref{tab:imbalance}, \ref{tab:tuning}; Hình~\ref{fig:optuna} \\
 \hline
 \end{tabular}
@@ -91,7 +91,7 @@ Ba mô hình GBDT đã giới thiệu ở chương~\ref{sec:related} dùng chung
 % ============================================================
 \subsection{Feature Ablation}
 \label{subsec:ablation}
-Thí nghiệm E2 (RQ1) đánh giá đóng góp của các nhóm biến bằng cách nạp cộng dồn bảy tập biến theo thứ tự cố định trong Bảng~\ref{tab:ablation-sets}. Tập đầu tiên, \texttt{main}, tái lập E1. Cả bảy bước đều chạy LightGBM mặc định (\texttt{seed = 42}, không cân bằng lớp) trên cùng 5 fold.
+Thí nghiệm E2 (mục tiêu O1) đánh giá đóng góp của các nhóm biến bằng cách nạp cộng dồn bảy tập biến theo thứ tự cố định trong Bảng~\ref{tab:ablation-sets}. Tập đầu tiên, \texttt{main}, tái lập E1. Cả bảy bước đều chạy LightGBM mặc định (\texttt{seed = 42}, không cân bằng lớp) trên cùng 5 fold.
 
 \begin{table}[htbp]
 \centering
@@ -118,7 +118,7 @@ Mức cải thiện của từng bước được đo bằng chênh lệch AUC s
 % ============================================================
 \subsection{Cân bằng lớp}
 \label{subsec:imbalance}
-Thí nghiệm E3 (RQ3) so sánh bốn cách trên tập 180 biến với LightGBM mặc định. Việc resampling chỉ áp dụng cho phần training của từng fold, phần validation giữ nguyên:
+Thí nghiệm E3 (mục tiêu O3) so sánh bốn cách trên tập 180 biến với LightGBM mặc định. Việc resampling chỉ áp dụng cho phần training của từng fold, phần validation giữ nguyên:
 \begin{itemize}
     \item \texttt{none}: không điều chỉnh (đối chứng).
     \item \texttt{class\_weight}: mỗi quan sát vỡ nợ có trọng số bằng tỷ số số mẫu âm trên số mẫu dương, mẫu âm có trọng số 1.
@@ -179,7 +179,7 @@ Số vòng lặp (\texttt{n\_estimators} hoặc \texttt{iterations}) tối đa 2
 % ============================================================
 \subsection{Ensemble}
 \label{subsec:ensemble}
-Trong E5 (RQ2), ba mô hình được huấn luyện lại bằng bộ siêu tham số tốt nhất với 3 seed (42, 43, 44) và được so sánh bằng kiểm định DeLong~\cite{delong1988_comparing,sun2014_fast_delong} trên dự đoán OOF của từng seed. Từ ba cột xác suất OOF, hai cách kết hợp được thử, cả hai đều cross-fitted (phần kết hợp áp dụng cho fold $k$ chỉ fit trên 4 fold còn lại):
+Trong E5 (mục tiêu O2), ba mô hình được huấn luyện lại bằng bộ siêu tham số tốt nhất với 3 seed (42, 43, 44) và được so sánh bằng kiểm định DeLong~\cite{delong1988_comparing,sun2014_fast_delong} trên dự đoán OOF của từng seed. Từ ba cột xác suất OOF, hai cách kết hợp được thử, cả hai đều cross-fitted (phần kết hợp áp dụng cho fold $k$ chỉ fit trên 4 fold còn lại):
 \begin{itemize}
     \item \texttt{weighted\_average}: trung bình có trọng số, chọn trọng số theo bước 0,05 sao cho log loss nhỏ nhất.
     \item \texttt{stacking}: dùng logistic regression làm meta-learner trên ba cột xác suất.
@@ -199,7 +199,7 @@ Sau khi chốt \texttt{stacking + isotonic} (\texttt{seed = 42}), ba mô hình c
 \begin{itemize}
     \item \textbf{Phân chia ngẫu nhiên.} Bộ dữ liệu không có ngày nộp hồ sơ nên không thể chia theo thời gian. Kết quả vì vậy không phản ánh độ ổn định của mô hình khi phân phối dữ liệu thay đổi theo thời gian.
     \item \textbf{Mốc thời gian tương đối.} Các đặc trưng lịch sử chỉ được lọc theo mốc tương đối, nên không bảo đảm đầy đủ rằng mọi thông tin đều có trước thời điểm nộp hồ sơ (Mục~\ref{subsec:feature_principles}).
-    \item \textbf{Phạm vi của tập đặc trưng.} RQ1 chỉ được trả lời trên 180 biến đã xây dựng; bộ đặc trưng không có các biến tổng hợp theo nhiều cửa sổ thời gian và không có bước chọn đặc trưng trong từng fold.
+    \item \textbf{Phạm vi của tập đặc trưng.} Mục tiêu O1 chỉ được đánh giá trên 180 biến đã xây dựng; bộ đặc trưng không có các biến tổng hợp theo nhiều cửa sổ thời gian và không có bước chọn đặc trưng trong từng fold.
     \item \textbf{Số seed.} E1-E4 dùng một seed mô hình duy nhất (42); chỉ E5 và E6 dùng ba seed. E3 chỉ so sánh các biến thể cân bằng lớp trên LightGBM.
     \item \textbf{Đánh giá chéo chưa tách bạch hoàn toàn.} E4 dùng chính 5 fold này cho cả early stopping và việc chọn siêu tham số nên ROC-AUC sau tuning có thể hơi lạc quan; stacking được cross-fitted trên dự đoán OOF nhưng không lồng thêm một vòng CV cho các mô hình cơ sở.
 \end{itemize}

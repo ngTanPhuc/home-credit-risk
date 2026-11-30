@@ -1,13 +1,22 @@
 \section{Các phương pháp hiện có}
 \label{sec:existing-methods}
 
-Trong cuộc thi \textit{Home Credit Default Risk} trên Kaggle~\cite{homecredit2018_dataset}, hai giải pháp tiêu biểu được công bố là của đội \texttt{ikiri\_DS} (hạng nhì, Private AUC 0,80561)~\cite{maxwell2018_homecredit_solution} và \texttt{deepsense.ai} (hạng năm)~\cite{deepsense2018_homecredit_solution}. Một số điểm đáng chú ý:
+\subsection{Từ mô hình thống kê đến học máy}
 
-\begin{itemize}
-    \item \textbf{Tạo đặc trưng từ nhiều bảng:} Các đội tổng hợp dữ liệu lịch sử thành rất nhiều biến mới rồi chọn lọc theo độ quan trọng. \texttt{deepsense.ai} tạo hơn 10.000 biến và giữ lại hơn 2.000 biến~\cite{deepsense2018_homecredit_solution}. \texttt{ikiri\_DS} còn dùng thêm PCA, UMAP và Denoising Autoencoder~\cite{maxwell2018_homecredit_solution}.
-    \item \textbf{Mô hình chính là GBDT:} LightGBM~\cite{ke2017_lightgbm} giữ vai trò quan trọng trong cả hai giải pháp~\cite{maxwell2018_homecredit_solution,deepsense2018_homecredit_solution}. Các nghiên cứu trên dữ liệu dạng bảng cũng cho thấy mô hình dạng cây thường rất cạnh tranh so với mạng nơ-ron~\cite{shwartz2022_tabular,grinsztajn2022_tree_vs_deep}.
-    \item \textbf{Mạng nơ-ron và mô hình theo từng bảng:} Cả hai đội đều dùng thêm mạng nơ-ron (như CNN, RNN/LSTM) cho dữ liệu lịch sử~\cite{maxwell2018_homecredit_solution,deepsense2018_homecredit_solution}. \texttt{deepsense.ai} còn huấn luyện mô hình riêng cho từng bảng phụ và dùng kết quả của chúng làm biến đầu vào~\cite{deepsense2018_homecredit_solution}.
-    \item \textbf{Cross-validation và kết hợp mô hình:} Các đội dùng 5-fold CV và kết hợp nhiều mô hình, ví dụ bằng trung bình có trọng số~\cite{maxwell2018_homecredit_solution,deepsense2018_homecredit_solution}.
-\end{itemize}
+Chấm điểm tín dụng truyền thống dựa trên các mô hình thống kê, tiêu biểu là hồi quy logistic trên một số ít biến đã được chọn lọc và biến đổi thủ công \cite{thomas2000_credit_scoring,hand1997_credit_scoring}. Cách tiếp cận này dễ giải thích nhưng khó khai thác các quan hệ phi tuyến và tương tác giữa các biến. Trên dữ liệu dạng bảng có kiểu dữ liệu hỗn hợp và nhiều giá trị khuyết, các mô hình cây tăng cường gradient (GBDT) như XGBoost \cite{chen2016_xgboost}, LightGBM \cite{ke2017_lightgbm} và CatBoost \cite{prokhorenkova2018_catboost} hiện là lựa chọn phổ biến nhất. Các nghiên cứu so sánh cho thấy GBDT vẫn ngang bằng hoặc vượt các kiến trúc học sâu trên loại dữ liệu này, với chi phí huấn luyện và tinh chỉnh thấp hơn \cite{shwartz2022_tabular,grinsztajn2022_tree_vs_deep}.
 
-Báo cáo này làm theo khung chung đó, gồm tổng hợp dữ liệu từ nhiều bảng, ba mô hình GBDT, Stratified 5-Fold CV và stacking trên dự đoán out-of-fold (OOF). Khác biệt là chỉ dùng 180 biến và không dùng mạng nơ-ron, để có thể đánh giá rõ đóng góp của từng bước và hiệu chuẩn xác suất.
+\subsection{Các giải pháp trong cuộc thi Home Credit Default Risk}
+
+Cuộc thi trên Kaggle \cite{homecredit2018_dataset} cung cấp một cơ sở tham chiếu trực tiếp cho bài toán. Hai giải pháp được công bố chi tiết là của đội \texttt{ikiri\_DS}, hạng nhì với Private AUC khoảng 0,8056 \cite{maxwell2018_homecredit_solution}, và của \texttt{deepsense.ai}, hạng năm \cite{deepsense2018_homecredit_solution}. Dù khác nhau về chi tiết, hai giải pháp có chung ba đặc điểm.
+
+\textbf{Xây dựng đặc trưng đa bảng là yếu tố quyết định.} Các đội tổng hợp thống kê (trung bình, tổng, cực trị, độ lệch chuẩn) từ các bảng lịch sử về cấp hồ sơ vay, tách theo cửa sổ thời gian, tạo các tỷ số tài chính và các tương tác với \texttt{EXT\_SOURCE}; đây cũng là hướng mà các phương pháp sinh đặc trưng tự động trên dữ liệu quan hệ theo đuổi \cite{kanter2015_deep_feature_synthesis}. Số lượng đặc trưng rất lớn: \texttt{deepsense.ai} tạo hơn 10.000 biến ứng viên rồi giữ lại khoảng 2.000 biến theo độ quan trọng \cite{deepsense2018_homecredit_solution}. Đội \texttt{ikiri\_DS} còn bổ sung các biểu diễn ẩn thu được từ PCA, UMAP và Denoising Autoencoder \cite{maxwell2018_homecredit_solution}.
+
+\textbf{GBDT là mô hình chủ lực.} Trong cả hai giải pháp, LightGBM cho kết quả tốt nhất khi dùng riêng lẻ, với chế độ DART và mức chính quy hóa mạnh để hạn chế quá khớp. Mạng nơ-ron giữ vai trò bổ trợ: mạng tích chập và mạng hồi quy được dùng để học trực tiếp từ chuỗi bản ghi hàng tháng, còn \texttt{deepsense.ai} huấn luyện các mô hình con trên từng bảng lịch sử rồi đưa điểm dự đoán của chúng vào mô hình cuối như những đặc trưng mới \cite{maxwell2018_homecredit_solution,deepsense2018_homecredit_solution}.
+
+\textbf{Đánh giá chéo và kết hợp mô hình.} Các đội dùng đánh giá chéo phân tầng 5 phần để lựa chọn mô hình, sau đó kết hợp nhiều dự đoán bằng trung bình có trọng số hoặc stacking. Đáng chú ý, \texttt{ikiri\_DS} nhận định tập kiểm thử của cuộc thi được tách theo thời gian, nên thận trọng với stacking đầy đủ và ưu tiên các cách kết hợp ít phụ thuộc vào tập huấn luyện hơn \cite{maxwell2018_homecredit_solution}.
+
+\subsection{Điểm kế thừa và khác biệt}
+
+Báo cáo kế thừa khung chung của các giải pháp trên: tổng hợp đặc trưng đa bảng, bộ ba GBDT, đánh giá chéo phân tầng 5 phần và stacking trên dự đoán out-of-fold. Điểm khác biệt nằm ở mục tiêu. Các giải pháp dự thi tối đa hóa AUC, là độ đo duy nhất của cuộc thi, nên chấp nhận hàng nghìn đặc trưng và hàng chục mô hình. Báo cáo này giới hạn ở 180 đặc trưng có thể diễn giải và ba mô hình, đổi lại đo được đóng góp của từng thành phần thiết kế qua các thí nghiệm có kiểm soát, đồng thời xem xét hai khía cạnh mà cuộc thi không chấm điểm là chất lượng xác suất và khả năng giải thích.
+
+Giới hạn này có cái giá về hiệu năng: mô hình được chốt đạt Private AUC 0,786, thấp hơn giải pháp hạng nhì khoảng 0,02. Khoảng cách chủ yếu đến từ quy mô và độ tinh vi của tập đặc trưng, phù hợp với nhận định rằng trên bộ dữ liệu này đặc trưng quan trọng hơn lựa chọn mô hình.

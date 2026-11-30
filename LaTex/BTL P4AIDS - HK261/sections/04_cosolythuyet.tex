@@ -2,7 +2,7 @@
 \label{sec:related}
 
 \subsection{Chấm điểm tín dụng bằng gradient boosting}
-Với dữ liệu dạng bảng trong chấm điểm tín dụng, các mô hình Gradient-Boosted Decision Trees (GBDT) như \textbf{XGBoost}~\cite{chen2016_xgboost}, \textbf{LightGBM}~\cite{ke2017_lightgbm} và \textbf{CatBoost}~\cite{prokhorenkova2018_catboost} thường tốt hơn logistic regression truyền thống nhờ học được quan hệ phi tuyến, xử lý được giá trị thiếu và dùng được cả biến số lẫn biến phân loại. Bộ dữ liệu Home Credit~\cite{homecredit2018_dataset} gồm một bảng hồ sơ vay chính và sáu bảng lịch sử (Hình~\ref{fig:dataset_relationships}); các bảng lịch sử được tổng hợp về mức hồ sơ vay trước khi đưa vào mô hình. Báo cáo so sánh ba mô hình GBDT và ensemble của chúng trên cùng tập 180 biến với cùng cách chia 5-fold CV.
+Với dữ liệu dạng bảng trong chấm điểm tín dụng, các mô hình Gradient-Boosted Decision Trees (GBDT) như \textbf{XGBoost}~\cite{chen2016_xgboost}, \textbf{LightGBM}~\cite{ke2017_lightgbm} và \textbf{CatBoost}~\cite{prokhorenkova2018_catboost} thường tốt hơn logistic regression truyền thống nhờ học được quan hệ phi tuyến, xử lý được giá trị thiếu và dùng được cả biến định lượng lẫn biến định tính. Bộ dữ liệu Home Credit~\cite{homecredit2018_dataset} gồm một bảng hồ sơ vay chính và sáu bảng lịch sử (Hình~\ref{fig:dataset_relationships}); các bảng lịch sử được tổng hợp về mức hồ sơ vay trước khi đưa vào mô hình. Báo cáo so sánh ba mô hình GBDT và ensemble của chúng trên cùng tập 180 biến với cùng cách chia 5-fold CV.
 
 \subsubsection{LightGBM}
 LightGBM (Light Gradient Boosting Machine)~\cite{ke2017_lightgbm} hướng tới hiệu năng tính toán cao trên dữ liệu bảng lớn thông qua hai kỹ thuật cốt lõi là thuật toán chia theo biểu đồ tần suất (\textbf{Histogram-based}, Hình~\ref{fig:lgbm-histogram}) và chiến lược phát triển cây theo nút lá (\textbf{leaf-wise}, Hình~\ref{fig:level-vs-leaf}). Thay vì duyệt mọi giá trị liên tục để tìm ngưỡng chia, thuật toán Histogram-based rời rạc hóa các biến số thành từng nhóm (bin), qua đó giảm mạnh chi phí tính toán và bộ nhớ. Khi xây dựng cây, chiến lược leaf-wise luôn chọn nút lá mang lại mức giảm hàm mất mát lớn nhất để tách tiếp, kết hợp với khả năng xử lý trực tiếp giá trị thiếu và 16 biến phân loại ở dạng native.
@@ -74,7 +74,7 @@ Một mô hình chấm điểm tín dụng cần được đánh giá trên hai 
 \label{subsec:metrics}
 Ngoài độ đo chính \textbf{ROC-AUC} đã được định nghĩa ở phần Xác định bài toán, các thí nghiệm dùng thêm các độ đo ở Bảng~\ref{tab:metrics}. Các thí nghiệm E1-E4 báo cáo \texttt{mean $\pm$ std} trên 5 fold; E5-E6 lấy trung bình 5 fold của từng seed rồi tổng hợp qua 3 seed (\texttt{42, 43, 44}).
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Các độ đo bổ sung}
 \label{tab:metrics}
@@ -99,5 +99,5 @@ Precision, Recall, F1 & $\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FP}}$, \; $\frac
 \end{tabular}
 \end{table}
 
-\subsubsection{Kiểm định DeLong}
-Kiểm định DeLong~\cite{delong1988_comparing} dùng để xem chênh lệch ROC-AUC giữa hai mô hình trên cùng một tập quan sát có ý nghĩa thống kê hay không. Báo cáo dùng thuật toán tính nhanh của Sun và Xu~\cite{sun2014_fast_delong} và coi chênh lệch là có ý nghĩa khi $p < 0{,}05$.
+\subsection{Kiểm định DeLong}
+Kiểm định DeLong~\cite{delong1988_comparing} dùng để xem chênh lệch ROC-AUC giữa hai mô hình trên cùng một tập quan sát có ý nghĩa thống kê hay không. Vì hai ROC-AUC được tính trên cùng các quan sát, kiểm định này xét đến sự phụ thuộc giữa hai ước lượng thay vì xem chúng là độc lập. Giả thuyết không cho rằng chênh lệch ROC-AUC giữa hai mô hình bằng 0; bác bỏ giả thuyết này cho thấy mức chênh lệch quan sát được có ý nghĩa thống kê. Báo cáo dùng thuật toán tính nhanh của Sun và Xu~\cite{sun2014_fast_delong} và coi chênh lệch là có ý nghĩa khi $p < 0{,}05$.

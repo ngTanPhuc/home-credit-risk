@@ -17,8 +17,8 @@ Các hạn chế được nêu rõ: split ngẫu nhiên thay vì theo thời gia
 feature cửa sổ thời gian (\texttt{WIN\_}), một model seed duy nhất, và chưa
 có kiểm định ý nghĩa thống kê giữa các mô hình.
 
-\subsection{Câu hỏi nghiên cứu}
-Báo cáo xem xét bốn câu hỏi nghiên cứu (RQ) thông qua các thí nghiệm E1--E7. E1 là mốc tham chiếu chung; bảng ánh xạ dưới đây nêu các đầu ra dự kiến cho từng RQ. Bảng~\ref{tab:experiments} và Bảng~\ref{tab:rq-map} tóm tắt mối liên hệ giữa các thí nghiệm, câu hỏi và phần trình bày kết quả.
+\subsection{Mục tiêu thử nghiệm}
+Báo cáo xác định bốn mục tiêu thử nghiệm, ký hiệu O1--O4, được đánh giá qua các thí nghiệm E1--E7. E1 là mốc tham chiếu chung; bảng ánh xạ dưới đây nêu đầu ra dự kiến cho từng mục tiêu. Bảng~\ref{tab:experiments} và Bảng~\ref{tab:objectives-map} tóm tắt mối liên hệ giữa các thí nghiệm, mục tiêu và phần trình bày kết quả.
 
 \begin{table}[htbp]
 \centering
@@ -42,20 +42,20 @@ E7 & Giải thích mô hình và mức độ đồng thuận giữa các mô hì
 
 \begin{table}[htbp]
 \centering
-\caption{Ánh xạ câu hỏi nghiên cứu với các thí nghiệm}
-\label{tab:rq-map}
+\caption{Ánh xạ mục tiêu nghiên cứu với các thí nghiệm}
+\label{tab:objectives-map}
 \small
 \begin{tabular}{p{0.10\linewidth}p{0.30\linewidth}p{0.12\linewidth}p{0.31\linewidth}}
 \hline
-\textbf{Câu hỏi} & \textbf{Nội dung} & \textbf{Thí nghiệm} & \textbf{Bảng/hình kết quả} \\
+\textbf{Mục tiêu} & \textbf{Nội dung} & \textbf{Thí nghiệm} & \textbf{Bảng/hình kết quả} \\
 \hline
-RQ1 & Đóng góp của các nhóm đặc trưng & E2 & \shortstack{\texttt{tab:ablation} \\ \texttt{fig:ablation}} \\
-RQ2 & So sánh mô hình và hiệu chuẩn xác suất & E5--E6 & \shortstack{\texttt{fig:e5-roc-pr} \\ \texttt{fig:e6-reliability} \\ \texttt{fig:holdout-reliability}} \\
-RQ3 & Ảnh hưởng của cân bằng lớp và tuning & E3--E4 & \shortstack{\texttt{tab:imbalance} \\ \texttt{tab:tuning} \\ \texttt{fig:optuna}} \\
-RQ4 & Mức độ đồng thuận về đặc trưng & E7 & \shortstack{\texttt{fig:e7-shap-summary} \\ \texttt{fig:e7-shap-dependence} \\ \texttt{fig:e7-shap-waterfall}} \\
+O1 & Đóng góp của các nhóm đặc trưng & E2 & \shortstack{\texttt{tab:ablation} \\ \texttt{fig:ablation}} \\
+O2 & So sánh mô hình và hiệu chuẩn xác suất & E5--E6 & \shortstack{\texttt{fig:e5-roc-pr} \\ \texttt{fig:e6-reliability} \\ \texttt{fig:holdout-reliability}} \\
+O3 & Ảnh hưởng của cân bằng lớp và tuning & E3--E4 & \shortstack{\texttt{tab:imbalance} \\ \texttt{tab:tuning} \\ \texttt{fig:optuna}} \\
+O4 & Mức độ đồng thuận về đặc trưng & E7 & \shortstack{\texttt{fig:e7-shap-summary} \\ \texttt{fig:e7-shap-dependence} \\ \texttt{fig:e7-shap-waterfall}} \\
 \hline
 \end{tabular}
 \end{table}
 
 \subsection{Đóng góp}
-Báo cáo xây dựng một quy trình thí nghiệm để khảo sát ba mô hình gradient boosting trên bài toán rủi ro tín dụng; so sánh các Feature Engineering, phương án cân bằng lớp và quy trình tuning; đồng thời tổ chức kết quả theo bốn câu hỏi nghiên cứu để hỗ trợ việc diễn giải và tái lập.
+Báo cáo xây dựng một quy trình thí nghiệm để khảo sát ba mô hình gradient boosting trên bài toán rủi ro tín dụng; so sánh các Feature Engineering, phương án cân bằng lớp và quy trình tuning; đồng thời tổ chức kết quả theo bốn mục tiêu thử nghiệm để hỗ trợ việc diễn giải và tái lập.
