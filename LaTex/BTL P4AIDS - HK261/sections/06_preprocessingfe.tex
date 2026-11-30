@@ -1,1246 +1,651 @@
 \section{Phân tích khám phá dữ liệu}
-\label{sec:exploratory_data_analysis}
+\label{sec:hc-eda}
 
-\subsection{Mục tiêu và phương pháp phân tích}
+Mục~3 đã trình bày cấu trúc, quan hệ giữa các bảng và phân phối nhãn
+của bộ dữ liệu Home Credit Default Risk~\cite{homecredit2018_dataset}.
+Trong phần này, nhóm đi từ mô tả dữ liệu đến ba câu hỏi phục vụ mô
+hình hóa. Những đặc điểm nào của hồ sơ có liên hệ với khó khăn thanh
+toán? Những giá trị khuyết nào phản ánh hạn chế của nguồn thông tin?
+Và đơn vị quan sát nào cần được sử dụng khi kết hợp lịch sử tín dụng
+với hồ sơ hiện tại?
 
-Phân tích khám phá dữ liệu
-(Exploratory Data Analysis - EDA) được thực hiện
-nhằm tìm hiểu đặc điểm của dữ liệu, phát hiện các
-vấn đề về chất lượng và xác định những nguồn thông
-tin có giá trị đối với bài toán chấm điểm rủi ro
-tín dụng. Khác với phần mô tả bộ dữ liệu, nội dung phân tích
-trong phần này tập trung vào từng đặc trưng, mối
-quan hệ giữa các đặc trưng và biến mục tiêu, đồng
-thời khảo sát những khác biệt giữa tập huấn luyện
-và tập kiểm thử. Quá trình EDA được chia thành hai giai đoạn:
+Các phân tích có sử dụng nhãn trong phần này được thực hiện trên tập
+phát triển gồm 246\,008 hồ sơ. Tập này có 19\,860 quan sát mang
+$\texttt{TARGET}=1$, tương ứng 8,07\%. Tỷ lệ này được dùng làm mốc
+khi so sánh các nhóm khách hàng. Tập kiểm định cuối được giữ riêng.
+Đối với các kiểm tra về cấu trúc bản ghi, nhóm sử dụng toàn bộ bảng
+nguồn và nêu rõ đơn vị đếm trong từng bảng kết quả.
 
-\begin{enumerate}
-    \item \textbf{Phân tích bảng hồ sơ vay hiện tại:}
-    khảo sát các đặc trưng trong bảng
-    \texttt{application}, xác định những vấn đề
-    cần xử lý và đánh giá khả năng phân biệt
-    rủi ro của từng đặc trưng.
+\subsection{Phân phối của các biến tài chính và nhân khẩu học}
 
-    \item \textbf{Phân tích các bảng lịch sử:}
-    khảo sát chất lượng dữ liệu, đặc điểm của
-    lịch sử tín dụng và khả năng khai thác
-    thông tin từ các bảng có quan hệ một-nhiều.
-\end{enumerate}
+Nhóm sử dụng trung vị và các phân vị để mô tả tuổi, thu nhập và
+quy mô khoản vay. Cách trình bày này cho phép quan sát đồng thời
+mức điển hình của khách hàng và khoảng cách từ nhóm trung tâm đến
+nhóm có giá trị cao. Bảng~\ref{tab:hc-eda-quantiles} trình bày
+kết quả trên tập phát triển. Các đại lượng tiền tệ giữ nguyên đơn
+vị của bộ dữ liệu.
 
-Các nội dung phân tích chính bao gồm:
-
-\begin{itemize}
-    \item Phân loại đặc trưng theo ý nghĩa thống kê
-    và vai trò trong bài toán.
-
-    \item Phân tích giá trị khuyết và mối quan hệ
-    giữa trạng thái thiếu dữ liệu với biến mục tiêu.
-
-    \item Phát hiện giá trị không hợp lệ (invalid), giá trị
-    canh gác (sentinel value) và giá trị ngoại lai (outlier).
-
-    \item Phân tích phân phối của các đặc trưng
-    định lượng và định tính.
-
-    \item Đánh giá khả năng phân biệt đơn biến
-    thông qua IV và ROC-AUC.
-
-    \item Phát hiện sự dư thừa thông tin giữa
-    các đặc trưng.
-
-    \item Đánh giá sự thay đổi phân phối giữa
-    tập huấn luyện và tập kiểm thử.
-
-    \item Tổng hợp thử thông tin lịch sử và
-    đánh giá khả năng dự đoán của các nguồn
-    dữ liệu bổ sung.
-\end{itemize}
-
-Các thống kê có sử dụng biến mục tiêu trong
-phần này được tính trên toàn bộ tập huấn luyện
-với mục đích mô tả dữ liệu.
-Những phép biến đổi sử dụng thông tin từ biến
-mục tiêu sẽ được xác định lại trong từng fold huấn luyện
-khi thực hiện các thí nghiệm mô hình.
-Kết quả của EDA là cơ sở xây dựng danh sách
-các quy tắc tiền xử lý và các đặc trưng ứng viên.
-Hiệu quả của những quyết định này sẽ được
-kiểm chứng trong các phần thực nghiệm tiếp theo.
-
-
-% ============================================================
-\subsection{Phân tích bảng hồ sơ vay hiện tại}
-\label{subsec:application_eda}
-
-\subsubsection{Phân loại đặc trưng}
-
-Bảng \texttt{application\_train} chứa 122 thuộc tính,
-bao gồm một thuộc tính định danh, một biến mục tiêu
-và 120 đặc trưng đầu vào. Kiểu dữ liệu vật lý không phản ánh đầy đủ
-ý nghĩa thống kê của các đặc trưng. Chẳng hạn,
-\texttt{REGION\_RATING\_CLIENT} được lưu dưới
-dạng số nguyên nhưng biểu diễn một thang xếp
-hạng có thứ tự, trong khi
-\texttt{FLAG\_DOCUMENT\_3} là một biến nhị phân.
-Do đó, các đặc trưng được phân loại dựa trên
-ý nghĩa thống kê và nội dung được mô tả trong
-từ điển dữ liệu.
-
-\begin{table}[H]
+\begin{table}[htbp]
     \centering
-    \caption{Phân loại các đặc trưng trong bảng application}
-    \label{tab:eda_application_feature_types}
-    \begin{tabular}{llrr}
-        \toprule
-        \textbf{Nhóm}
-        & \textbf{Loại đặc trưng}
-        & \textbf{Số lượng}
-        & \textbf{Tỷ lệ (\%)} \\
-        \midrule
-
-        \multirow{2}{*}{Định lượng}
-        & Liên tục
-        & 57 & 47.50 \\
-
-        & Rời rạc
-        & 13 & 10.83 \\
-
-        \midrule
-
-        \multirow{3}{*}{Định tính}
-        & Nhị phân
-        & 36 & 30.00 \\
-
-        & Có thứ tự
-        & 3 & 2.50 \\
-
-        & Không thứ tự
-        & 11 & 9.17 \\
-
-        \midrule
-        \multicolumn{2}{l}{\textbf{Tổng cộng}}
-        & \textbf{120}
-        & \textbf{100.00} \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-Kết quả cho thấy có 70 đặc trưng định lượng và
-50 đặc trưng định tính. Như vậy, các đặc trưng
-định tính chiếm 41.67\% tổng số đặc trưng đầu vào,
-mặc dù chỉ có 16 thuộc tính được lưu trữ dưới
-kiểu dữ liệu chuỗi.
-
-Ngoài việc phân loại theo ý nghĩa thống kê,
-các đặc trưng còn được phân nhóm theo nội dung
-nghiệp vụ, chẳng hạn thông tin khoản vay,
-thu nhập, việc làm, nhà ở, giấy tờ, điểm tín
-dụng bên ngoài và thông tin từ Credit Bureau.
-
-Đáng chú ý, nhóm thông tin nhà ở gồm 47 đặc
-trưng và nhóm thông tin giấy tờ gồm 20 đặc trưng.
-Hai nhóm này chiếm 55.83\% tổng số đặc trưng
-đầu vào, do đó cần được xem xét kỹ về mức độ
-thiếu dữ liệu, khả năng phân biệt và sự dư
-thừa thông tin.
-
-
-% ============================================================
-\subsubsection{Phân tích giá trị khuyết}
-
-\noindent \textit{\textbf{a. Mức độ thiếu dữ liệu theo đặc trưng}}
-
-Mặc dù tỷ lệ giá trị khuyết tổng thể đã được
-trình bày trong phần mô tả bộ dữ liệu, mức độ
-thiếu dữ liệu không phân bố đồng đều giữa các
-đặc trưng. Để xác định cấu trúc của dữ liệu khuyết,
-tỷ lệ thiếu được tính riêng cho từng cột
-trong bảng \texttt{application\_train}.
-
-\begin{table}[H]
-    \centering
-    \caption{Phân bố mức độ thiếu dữ liệu của các đặc trưng}
-    \label{tab:eda_missing_distribution}
-    \begin{tabular}{lrr}
-        \toprule
-        \textbf{Tỷ lệ giá trị khuyết}
-        & \textbf{Số đặc trưng}
-        & \textbf{Tỷ lệ (\%)} \\
-        \midrule
-
-        Bằng 0\%
-            & 53 & 44.17 \\
-
-        Trên 0\% và dưới 1\%
-            & 10 & 8.33 \\
-
-        Từ 1\% đến dưới 40\%
-            & 8 & 6.67 \\
-
-        Từ 40\% trở lên
-            & 49 & 40.83 \\
-
-        \midrule
-        \textbf{Tổng cộng}
-            & \textbf{120}
-            & \textbf{100.00} \\
-
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-Trong 49 đặc trưng có tỷ lệ giá trị khuyết
-từ 40\% trở lên, có 47 đặc trưng thuộc nhóm
-thông tin nhà ở.
-Hai đặc trưng còn lại là
-\texttt{EXT\_SOURCE\_1} và
-\texttt{OWN\_CAR\_AGE}, với tỷ lệ giá trị
-khuyết lần lượt là 56.38\% và 65.99\%.
-
-\begin{table}[H]
-    \centering
-    \caption{Các nhóm đặc trưng có mức thiếu dữ liệu cao}
-    \label{tab:eda_high_missing_features}
-    \begin{tabularx}{\textwidth}{Xrr}
-        \toprule
-        \textbf{Đặc trưng hoặc nhóm đặc trưng}
-        & \textbf{Số cột}
-        & \textbf{Tỷ lệ thiếu (\%)} \\
-        \midrule
-
-        Nhóm thông tin nhà ở
-        & 47 & $\geq 47.40$ \\
-
-        \texttt{EXT\_SOURCE\_1}
-        & 1 & 56.38 \\
-
-        \texttt{OWN\_CAR\_AGE}
-        & 1 & 65.99 \\
-
-        \bottomrule
-    \end{tabularx}
-\end{table}
-
-Kết quả cho thấy dữ liệu khuyết tập trung
-chủ yếu vào một số nhóm thông tin thay vì
-phân bố ngẫu nhiên trên toàn bộ bảng.
-Do đó, việc sử dụng một ngưỡng tỷ lệ thiếu
-duy nhất để loại bỏ đặc trưng có thể làm
-mất những thông tin có giá trị.
-Đặc biệt, mặc dù \texttt{EXT\_SOURCE\_1}
-có tỷ lệ thiếu cao, đặc trưng này vẫn là
-một trong những nguồn thông tin quan trọng
-đối với khả năng dự đoán rủi ro tín dụng.
-
-\noindent {\textit{\textbf{b. Cấu trúc đồng xuất hiện của giá trị khuyết}}}
-
-Để khảo sát sự phụ thuộc giữa trạng thái
-thiếu dữ liệu của các đặc trưng, mỗi cột
-được chuyển thành một vector chỉ thị nhị phân.
-
-\begin{equation}
-    m_{ij}
-    =
-    \begin{cases}
-        1, & \text{Giá trị } x_{ij}
-             \text{ bị khuyết},\\
-        0, & \text{Ngược lại}.
-    \end{cases}
-    \label{eq:eda_missing_mask}
-\end{equation}
-
-Việc so sánh các vector chỉ thị cho phép
-xác định những đặc trưng có xu hướng thiếu
-dữ liệu đồng thời.
-Kết quả phân tích cho thấy 67 đặc trưng
-có giá trị khuyết được phân thành 21 khối,
-trong đó có 10 khối chứa nhiều hơn một
-đặc trưng.
-Đáng chú ý, 47.40\% số hồ sơ không có
-thông tin ở toàn bộ 47 đặc trưng nhà ở.
-
-Điều này cho thấy việc thiếu thông tin
-nhà ở không chỉ là vấn đề của từng
-thuộc tính độc lập mà còn liên quan
-đến sự sẵn có của cả một nhóm thông tin.
-Thay vì tạo một đặc trưng chỉ thị thiếu
-cho mọi cột, có thể khai thác cấu trúc
-theo khối để hạn chế số lượng đặc trưng
-dư thừa.
-
-\noindent {\textit{\textbf{c. Mối quan hệ giữa giá trị khuyết
-và biến mục tiêu}}}
-
-Để đánh giá liệu trạng thái thiếu dữ liệu
-có chứa thông tin dự đoán hay không, tỷ lệ
-lớp dương được so sánh giữa hai nhóm hồ sơ:
-
-\begin{itemize}
-    \item Nhóm có thông tin tương ứng.
-    \item Nhóm không có thông tin tương ứng.
-\end{itemize}
-
-Kết quả cho thấy trạng thái thiếu dữ liệu
-có liên quan đến biến mục tiêu ở phần lớn
-các khối đặc trưng.
-Chẳng hạn, đối với nhóm thông tin về số lần
-tra cứu Credit Bureau, tỷ lệ lớp dương ở
-nhóm thiếu thông tin là 10.34\%, trong khi
-nhóm có thông tin có tỷ lệ lớp dương
-là 7.72\%.
-
-\begin{table}[H]
-    \centering
-    \caption{Tỷ lệ lớp dương theo trạng thái
-             thiếu thông tin tra cứu Credit Bureau}
-    \label{tab:eda_missing_bureau_event_rate}
-    \begin{tabular}{lr}
-        \toprule
-        \textbf{Trạng thái}
-        & \textbf{Tỷ lệ lớp dương (\%)} \\
-        \midrule
-
-        Có thông tin & 7.72 \\
-        Thiếu thông tin & 10.34 \\
-
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-Chênh lệch giữa hai nhóm đạt 2.62 điểm
-phần trăm, cho thấy trạng thái thiếu
-thông tin có thể mang tín hiệu hữu ích
-đối với bài toán dự đoán.
-Tuy nhiên, sự khác biệt này chỉ thể hiện
-mối liên hệ thống kê và không chứng minh
-rằng việc thiếu thông tin là nguyên nhân
-làm tăng rủi ro tín dụng.
-
-\noindent {\textit{\textbf{d. Số lượng giá trị khuyết trên mỗi hồ sơ}}}
-
-Ngoài tỷ lệ thiếu theo từng đặc trưng,
-tổng số giá trị khuyết trên mỗi hồ sơ
-cũng được khảo sát:
-
-\begin{equation}
-    M_i
-    =
-    \sum_{j=1}^{120}m_{ij}.
-    \label{eq:eda_missing_count}
-\end{equation}
-
-Kết quả cho thấy số lượng giá trị khuyết
-trên mỗi hồ sơ có trung vị bằng 36 và
-giá trị lớn nhất bằng 61.
-Tỷ lệ lớp dương có xu hướng tăng khi
-số lượng giá trị khuyết tăng, mặc dù
-mối quan hệ không hoàn toàn đơn điệu.
-
-\begin{table}[H]
-    \centering
-    \caption{Tổng quan tín hiệu của số lượng
-             giá trị khuyết trên mỗi hồ sơ}
-    \label{tab:eda_missing_count_signal}
-    \begin{tabularx}{\textwidth}{Xr}
-        \toprule
-        \textbf{Chỉ tiêu}
-        & \textbf{Giá trị} \\
-        \midrule
-
-        Trung vị số giá trị khuyết & 36 \\
-        Số giá trị khuyết lớn nhất & 61 \\
-        Tỷ lệ lớp dương ở nhóm thiếu
-        từ 49 đến 50 ô & 7.77\% \\
-        Tỷ lệ lớp dương ở nhóm thiếu
-        từ 50 đến 61 ô & 11.25\% \\
-        ROC-AUC đơn biến & 0.5464 \\
-
-        \bottomrule
-    \end{tabularx}
-\end{table}
-
-Mặc dù khả năng phân biệt đơn biến
-không cao, số lượng giá trị khuyết
-là một đặc trưng có chi phí xây dựng
-thấp và có thể bổ sung thông tin khi
-kết hợp với những đặc trưng khác.
-
-\textbf{Định hướng xử lý:}
-
-\begin{itemize}
-    \item Không loại bỏ hàng loạt đặc trưng
-    chỉ dựa trên tỷ lệ giá trị khuyết.
-
-    \item Giữ giá trị khuyết đối với những
-    mô hình cây hỗ trợ xử lý trực tiếp.
-
-    \item Sử dụng phương pháp điền giá trị
-    kết hợp với đặc trưng chỉ thị thiếu
-    đối với các mô hình yêu cầu dữ liệu
-    đầu vào đầy đủ.
-
-    \item Xây dựng đặc trưng biểu diễn
-    tổng số giá trị khuyết và trạng thái
-    thiếu theo từng nhóm thông tin.
-\end{itemize}
-
-
-% ============================================================
-\subsubsection{Phân tích giá trị không hợp lệ
-và giá trị ngoại lệ}
-
-\noindent {\textit{\textbf{a. Giá trị canh gác và nhãn đặc biệt}}}
-
-Một số thuộc tính chứa những giá trị đặc biệt
-được sử dụng để biểu diễn các trạng thái không
-có thông tin hoặc không áp dụng.
-
-Nếu chỉ khảo sát theo kiểu dữ liệu vật lý,
-những giá trị này có thể bị diễn giải như
-các quan sát thông thường và làm sai lệch
-quá trình phân tích.
-
-Một trường hợp đáng chú ý là thuộc tính
-\texttt{DAYS\_EMPLOYED}, trong đó giá trị
-365243 xuất hiện ở 18.01\% số hồ sơ.
-
-Giá trị này tương ứng với khoảng 1\,000 năm
-nếu được diễn giải như số ngày làm việc,
-do đó không phù hợp với ý nghĩa thông
-thường của thuộc tính.
-
-Kết quả đối chiếu với thông tin về loại
-thu nhập cho thấy giá trị 365243 xuất hiện
-ở 55\,352 hồ sơ thuộc nhóm nghỉ hưu và
-22 hồ sơ thuộc nhóm thất nghiệp.
-
-Ngoài ra, toàn bộ các hồ sơ này đều
-không có thông tin trong thuộc tính
-\texttt{OCCUPATION\_TYPE}.
-
-\begin{table}[H]
-    \centering
-    \caption{Các giá trị đặc biệt được phát hiện
-             trong bảng application}
-    \label{tab:eda_application_sentinels}
     \small
-    \begin{tabularx}{\textwidth}{l l X}
+    \caption{Các phân vị của một số biến trên tập phát triển.}
+    \label{tab:hc-eda-quantiles}
+    \begin{tabular}{@{}lrrrr@{}}
         \toprule
-        \textbf{Đặc trưng}
-        & \textbf{Giá trị}
-        & \textbf{Kết quả khảo sát} \\
+        Đại lượng & P25 & Trung vị & P75 & P99 \\
         \midrule
-
-        \texttt{DAYS\_EMPLOYED}
-        & 365243
-        & Xuất hiện ở 18.01\% số hồ sơ,
-          chủ yếu thuộc nhóm nghỉ hưu. \\
-
-        \texttt{ORGANIZATION\_TYPE}
-        & XNA
-        & Trùng khớp với các hồ sơ có
-          \texttt{DAYS\_EMPLOYED = 365243}. \\
-
-        \texttt{CODE\_GENDER}
-        & XNA
-        & Xuất hiện ở 4 hồ sơ. \\
-
-        \texttt{NAME\_FAMILY\_STATUS}
-        & Unknown
-        & Xuất hiện ở 2 hồ sơ. \\
-
-        \texttt{OCCUPATION\_TYPE}
-        & NULL
-        & Thiếu thông tin ở 31.35\% số hồ sơ. \\
-
-        \bottomrule
-    \end{tabularx}
-\end{table}
-
-Các kết quả trên cho thấy ba thuộc tính
-\texttt{DAYS\_EMPLOYED},
-\texttt{ORGANIZATION\_TYPE} và
-\texttt{OCCUPATION\_TYPE} đang biểu diễn
-một trạng thái liên quan đến việc không
-đi làm thông qua những hình thức khác nhau.
-
-Việc thay thế toàn bộ các giá trị đặc
-biệt bằng giá trị khuyết mà không giữ
-lại thông tin về trạng thái này có thể
-làm mất tín hiệu hữu ích.
-
-\textbf{Định hướng xử lý:}
-
-\begin{itemize}
-    \item Chuyển giá trị 365243 trong
-    \texttt{DAYS\_EMPLOYED} thành giá trị khuyết,
-    đồng thời tạo một đặc trưng chỉ thị
-    trạng thái không đi làm.
-
-    \item Giữ nhãn \texttt{XNA} trong
-    \texttt{ORGANIZATION\_TYPE} thành
-    một nhóm riêng.
-
-    \item Chuyển các nhãn \texttt{XNA}
-    trong \texttt{CODE\_GENDER} và
-    \texttt{Unknown} trong
-    \texttt{NAME\_FAMILY\_STATUS}
-    thành giá trị khuyết.
-
-    \item Giữ trạng thái thiếu của
-    \texttt{OCCUPATION\_TYPE} thành
-    một nhóm riêng thay vì điền bằng
-    nhóm có tần suất xuất hiện cao nhất.
-\end{itemize}
-
-
-\paragraph{Giá trị ngoại lệ trong các
-đặc trưng định lượng}
-
-Các đặc trưng số tiền và số lượng được
-khảo sát thông qua miền giá trị, các
-phân vị và mức độ chênh lệch giữa giá
-trị lớn nhất với phần lớn dữ liệu.
-
-Một trường hợp đáng chú ý là
-\texttt{AMT\_INCOME\_TOTAL}, có giá trị
-lớn nhất gấp khoảng 248 lần phân vị
-thứ 99.
-
-Các giá trị cực đoan cũng xuất hiện
-trong những nhóm thuộc tính biểu diễn
-số lượng, chẳng hạn:
-
-\begin{itemize}
-    \item Số người trong các nhóm
-    quan hệ xã hội (\texttt{OBS\_*}).
-
-    \item Số trường hợp gặp khó khăn
-    trong việc trả nợ (\texttt{DEF\_*}).
-
-    \item Số lần tra cứu Credit Bureau
-    (\texttt{AMT\_REQ\_*}).
-
-    \item Các thuộc tính biểu diễn
-    số lượng thành viên hoặc sự kiện
-    (\texttt{CNT\_*}).
-\end{itemize}
-
-Các giá trị ngoại lệ có thể ảnh hưởng
-đáng kể đến những phương pháp sử dụng
-thống kê trung bình hoặc nhạy cảm với
-thang đo của đặc trưng.
-
-Tuy nhiên, không phải mọi giá trị
-ngoại lệ đều là dữ liệu không hợp lệ.
-
-\textbf{Định hướng xử lý:}
-
-\begin{itemize}
-    \item Giữ nguyên các giá trị hợp lệ
-    đối với mô hình dựa trên cây.
-
-    \item Xem xét chặn trên tại phân vị
-    thứ 99.9 đối với các mô hình tuyến
-    tính và mạng nơ-ron.
-
-    \item Áp dụng phép biến đổi logarit
-    đối với các đặc trưng số tiền phù hợp.
-
-    \item Xác định các ngưỡng chặn từ
-    dữ liệu huấn luyện trong từng fold.
-
-    \item Kiểm soát giá trị cực đoan
-    khi sử dụng thu nhập làm mẫu số
-    để xây dựng các đặc trưng tỷ số.
-\end{itemize}
-
-
-% ============================================================
-\subsubsection{Phân tích đặc trưng định lượng
-và biến mục tiêu}
-
-Mối quan hệ giữa các đặc trưng định lượng
-và biến mục tiêu được khảo sát bằng cách
-chia các giá trị thành những khoảng phân vị,
-sau đó tính tỷ lệ lớp dương trong từng
-khoảng.
-
-Cách tiếp cận này cho phép quan sát những
-mối quan hệ phi tuyến mà hệ số tương quan
-Pearson có thể không phản ánh đầy đủ.
-
-
-\paragraph{Các điểm tín dụng bên ngoài}
-
-Ba đặc trưng \texttt{EXT\_SOURCE\_1},
-\texttt{EXT\_SOURCE\_2} và
-\texttt{EXT\_SOURCE\_3} là những nguồn
-thông tin có khả năng phân biệt cao
-trong bảng hồ sơ vay.
-
-Kết quả phân tích cho thấy các điểm
-tín dụng bên ngoài có xu hướng nghịch
-với tỷ lệ lớp dương: các nhóm có điểm
-cao thường có tỷ lệ gặp khó khăn trong
-việc trả nợ thấp hơn.
-
-Bên cạnh đó, ba đặc trưng này không
-hoàn toàn trùng lặp thông tin.
-
-Chỉ riêng đặc trưng được xây dựng bằng
-cách lấy trung bình của ba điểm tín dụng
-bên ngoài đã đạt khả năng phân biệt
-đơn biến với ROC-AUC bằng 0.7165.
-
-Kết quả này cho thấy việc kết hợp
-nhiều nguồn điểm tín dụng là một
-hướng xây dựng đặc trưng có tiềm năng.
-
-Các đặc trưng ứng viên bao gồm:
-
-\begin{itemize}
-    \item Trung bình của các điểm tín dụng.
-    \item Giá trị nhỏ nhất và lớn nhất.
-    \item Độ lệch chuẩn giữa các điểm.
-    \item Tích của các điểm tín dụng.
-    \item Số lượng điểm tín dụng bị khuyết.
-\end{itemize}
-
-
-\paragraph{Các đặc trưng số tiền}
-
-Các đặc trưng liên quan đến số tiền vay,
-thu nhập, khoản thanh toán định kỳ và
-giá trị hàng hóa không nhất thiết có
-mối quan hệ đơn điệu với biến mục tiêu.
-
-Đáng chú ý, mối quan hệ giữa
-\texttt{AMT\_CREDIT} và tỷ lệ lớp dương
-có dạng gần với chữ U ngược.
-
-Điều này cho thấy việc sử dụng số tiền
-vay như một đặc trưng tuyến tính đơn
-thuần có thể không phản ánh đầy đủ
-mối quan hệ với rủi ro tín dụng.
-
-Ngoài giá trị tuyệt đối, cần xem xét
-những đặc trưng biểu diễn mối quan hệ
-tương đối giữa các đại lượng tài chính,
-chẳng hạn:
-
-\begin{equation}
-    R_{\mathrm{credit/income}}
-    =
-    \frac{\mathrm{AMT\_CREDIT}}
-         {\mathrm{AMT\_INCOME\_TOTAL}},
-\end{equation}
-
-\begin{equation}
-    R_{\mathrm{annuity/income}}
-    =
-    \frac{\mathrm{AMT\_ANNUITY}}
-         {\mathrm{AMT\_INCOME\_TOTAL}},
-\end{equation}
-
-\begin{equation}
-    R_{\mathrm{credit/goods}}
-    =
-    \frac{\mathrm{AMT\_CREDIT}}
-         {\mathrm{AMT\_GOODS\_PRICE}}.
-\end{equation}
-
-Các tỷ số này có thể phản ánh khả năng
-tài chính, mức độ gánh nặng thanh toán
-và cấu trúc khoản vay tốt hơn so với
-việc chỉ sử dụng từng đại lượng
-một cách độc lập.
-
-Tuy nhiên, khả năng dự đoán và mức độ
-ổn định của các tỷ số cần được kiểm
-chứng trong phần xây dựng đặc trưng.
-
-
-% ============================================================
-\subsubsection{Phân tích đặc trưng định tính
-và biến mục tiêu}
-
-Đối với các đặc trưng định tính,
-mỗi nhóm giá trị được khảo sát thông qua
-số lượng quan sát, tỷ lệ xuất hiện và
-tỷ lệ lớp dương.
-
-Việc phân tích đồng thời các đại lượng
-này giúp phân biệt những nhóm có tín hiệu
-thống kê đáng kể với những nhóm có tỷ lệ
-rủi ro cao hoặc thấp do kích thước mẫu
-quá nhỏ.
-
-
-\paragraph{Thông tin nghề nghiệp}
-
-Thuộc tính \texttt{OCCUPATION\_TYPE}
-cho thấy sự khác biệt đáng kể về tỷ
-lệ lớp dương giữa các nhóm nghề nghiệp.
-
-\begin{table}[H]
-    \centering
-    \caption{Tỷ lệ lớp dương của một số nhóm nghề nghiệp}
-    \label{tab:eda_occupation_event_rate}
-    \begin{tabularx}{\textwidth}{Xr}
-        \toprule
-        \textbf{Nhóm nghề nghiệp}
-        & \textbf{Tỷ lệ lớp dương (\%)} \\
-        \midrule
-
-        Lao động phổ thông
-        (Low-skill Laborers)
-        & 17.15 \\
-
-        Kế toán
-        (Accountants)
-        & 4.83 \\
-
-        \bottomrule
-    \end{tabularx}
-\end{table}
-
-Nhóm lao động phổ thông có 2\,093 hồ sơ,
-với tỷ lệ lớp dương đạt 17.15\%, cao hơn
-đáng kể so với tỷ lệ chung của tập
-huấn luyện.
-
-Trong khi đó, nhóm kế toán có tỷ lệ
-lớp dương bằng 4.83\%.
-
-Sự khác biệt này có thể liên quan
-đến đặc điểm công việc, thu nhập
-và mức độ ổn định tài chính của
-các nhóm khách hàng.
-
-Tuy nhiên, không thể kết luận mối
-quan hệ nhân quả chỉ từ những
-thống kê mô tả trên.
-
-
-\paragraph{Thông tin loại hình tổ chức}
-
-Thuộc tính \texttt{ORGANIZATION\_TYPE}
-có 58 nhóm giá trị, là một trong những
-đặc trưng định tính có số lượng nhóm
-lớn nhất trong bảng hồ sơ vay.
-
-Tỷ lệ lớp dương của những nhóm có
-quy mô lớn dao động từ 4.86\% đến
-15.75\%.
-
-Tuy nhiên, có 25 nhóm chứa dưới
-1\,000 hồ sơ, dẫn đến nguy cơ các
-thống kê tỷ lệ lớp dương không
-đủ ổn định.
-
-Việc gộp các nhóm chỉ dựa trên sự
-tương đồng về tên gọi có thể làm
-mất những thông tin có giá trị
-đối với bài toán.
-
-Do đó, cần xem xét các phương pháp
-gộp nhóm theo số lượng quan sát và
-Target Encoding có làm trơn.
-
-
-\paragraph{Các nhóm giá trị hiếm}
-
-Một số thuộc tính định tính chứa
-những nhóm giá trị chỉ xuất hiện
-ở rất ít hồ sơ.
-
-\begin{table}[H]
-    \centering
-    \caption{Một số nhóm giá trị có tần suất rất thấp}
-    \label{tab:eda_rare_categories}
-    \small
-    \begin{tabularx}{\textwidth}{lXr}
-        \toprule
-        \textbf{Đặc trưng}
-        & \textbf{Nhóm giá trị}
-        & \textbf{Số hồ sơ} \\
-        \midrule
-
-        \texttt{NAME\_FAMILY\_STATUS}
-        & Unknown & 2 \\
-
-        \texttt{CODE\_GENDER}
-        & XNA & 4 \\
-
-        \texttt{NAME\_INCOME\_TYPE}
-        & Maternity leave & 5 \\
-
-        \bottomrule
-    \end{tabularx}
-\end{table}
-
-Những nhóm có kích thước mẫu quá nhỏ
-có thể làm tăng nguy cơ quá khớp,
-đặc biệt khi sử dụng các phương pháp
-mã hóa dựa trên biến mục tiêu.
-
-\textbf{Định hướng xử lý:}
-
-\begin{itemize}
-    \item Chuyển các nhãn đặc biệt
-    không mang ý nghĩa nghiệp vụ
-    thành giá trị khuyết.
-
-    \item Gộp các nhóm có số lượng
-    quan sát dưới ngưỡng tối thiểu
-    thành nhóm \texttt{Other}.
-
-    \item Xác định ngưỡng gộp nhóm
-    thông qua thực nghiệm.
-
-    \item Sử dụng mã hóa có thứ tự
-    đối với \texttt{NAME\_EDUCATION\_TYPE}.
-
-    \item So sánh phương pháp xử lý
-    đặc trưng định tính trực tiếp
-    của mô hình cây với Target
-    Encoding được tính out-of-fold.
-\end{itemize}
-
-
-% ============================================================
-\subsubsection{Đánh giá khả năng phân biệt
-đơn biến của các đặc trưng}
-
-Information Value (IV) và ROC-AUC đơn biến
-được sử dụng để khảo sát khả năng phân
-biệt của từng đặc trưng đối với biến
-mục tiêu.
-
-Kết quả cho thấy tín hiệu dự đoán
-không phân bố đồng đều trên toàn bộ
-120 đặc trưng đầu vào.
-
-\begin{table}[H]
-    \centering
-    \caption{Phân bố đặc trưng theo Information Value}
-    \label{tab:eda_iv_distribution}
-    \begin{tabular}{lrr}
-        \toprule
-        \textbf{Khoảng IV}
-        & \textbf{Số đặc trưng}
-        & \textbf{Tỷ lệ (\%)} \\
-        \midrule
-
-        $\mathrm{IV}<0.02$
-        & 65 & 54.17 \\
-
-        $0.02\leq\mathrm{IV}\leq0.10$
-        & 51 & 42.50 \\
-
-        $\mathrm{IV}>0.10$
-        & 4 & 3.33 \\
-
-        \midrule
-
-        \textbf{Tổng cộng}
-        & \textbf{120}
-        & \textbf{100.00} \\
-
+        Thu nhập
+            & 112\,500 & 148\,500 & 202\,500 & 472\,311 \\
+        Số tiền tín dụng
+            & 270\,000 & 512\,446,5 & 808\,650 & 1\,862\,802 \\
+        Tín dụng trên thu nhập
+            & 2,02 & 3,26 & 5,16 & 13,04 \\
+        Tuổi tại thời điểm nộp hồ sơ
+            & 34,00 & 43,13 & 53,89 & 66,86 \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-Chỉ có 4 đặc trưng đạt IV lớn hơn
-0.10, trong khi 65 đặc trưng có IV
-nhỏ hơn 0.02.
+Một nửa số hồ sơ có tỷ số tín dụng trên thu nhập từ 2,02 đến 5,16,
+trong khi phân vị 99 đạt 13,04. Do đó, hai khách hàng có cùng số
+tiền vay vẫn có thể khác nhau đáng kể về quy mô khoản vay so với
+nguồn thu nhập. Kết quả này tạo cơ sở để xây dựng một biến tỷ số
+bên cạnh hai biến số tiền gốc. Tuy nhiên, phân phối của tỷ số chưa
+cho biết tỷ lệ gặp khó khăn thanh toán tăng hay giảm theo tỷ số đó.
+Nhóm tiếp tục kiểm tra mối liên hệ với nhãn ở phần tiếp theo.
 
-Kết quả cho thấy khả năng phân biệt
-đơn biến tập trung chủ yếu vào một
-số ít đặc trưng.
+\subsection{Mối liên hệ giữa đặc điểm hồ sơ và biến mục tiêu}
 
-Các đặc trưng thuộc nhóm điểm tín dụng
-bên ngoài có vai trò nổi bật, trong
-khi phần lớn các đặc trưng nhà ở
-và giấy tờ có khả năng phân biệt
-đơn biến thấp hơn.
+Đối với mỗi biến liên tục, nhóm sắp xếp các hồ sơ có giá trị hợp lệ
+rồi chia thành năm nhóm theo phân vị. Nhóm Q1 chứa các giá trị thấp
+nhất và Q5 chứa các giá trị cao nhất. Trong mỗi nhóm $G$, tỷ lệ
+gặp khó khăn thanh toán được tính bằng
+\[
+    \widehat{p}_G =
+    \frac{\sum_{i\in G}\mathbf{1}(y_i=1)}{|G|}.
+\]
+Các nhóm phân vị được xác định riêng cho từng biến. Do đó, cột Q1
+của hai biến mô tả hai nhóm khách hàng có thể khác nhau.
 
-Ngoài ra, một số đặc trưng có giá trị
-IV gần bằng nhau do cùng biểu diễn
-một loại thông tin.
-
-\begin{table}[H]
+\begin{table}[htbp]
     \centering
-    \caption{Một số đặc trưng có giá trị IV tương đồng}
-    \label{tab:eda_similar_iv_features}
-    \begin{tabular}{lr}
+    \small
+    \caption{Tỷ lệ $\texttt{TARGET}=1$ theo ngũ phân vị của từng
+    biến trên tập phát triển.}
+    \label{tab:hc-eda-risk-quintiles}
+    \begin{tabular}{@{}lrrrrr@{}}
         \toprule
-        \textbf{Đặc trưng}
-        & \textbf{IV} \\
+        Biến & Q1 & Q2 & Q3 & Q4 & Q5 \\
         \midrule
-
-        \texttt{FLOORSMAX\_AVG} & 0.0385 \\
-        \texttt{FLOORSMAX\_MEDI} & 0.0384 \\
-        \texttt{FLOORSMAX\_MODE} & 0.0381 \\
-        \texttt{REGION\_RATING\_CLIENT} & 0.0483 \\
-        \texttt{REGION\_RATING\_CLIENT\_W\_CITY}
-        & 0.0512 \\
-
+        \texttt{EXT\_SOURCE\_2}
+            & 15,22\% & 9,13\% & 6,99\% & 5,34\% & 3,68\% \\
+        Tuổi khách hàng
+            & 11,38\% & 9,31\% & 7,80\% & 6,73\% & 5,14\% \\
+        Tín dụng trên thu nhập
+            & 7,40\% & 8,57\% & 8,92\% & 8,28\% & 7,19\% \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-Tuy nhiên, giá trị IV thấp không đồng
-nghĩa với việc đặc trưng hoàn toàn
-không có giá trị đối với mô hình.
+\subsubsection{Điểm đánh giá từ nguồn bên ngoài}
+Đối với \texttt{EXT\_SOURCE\_2}, tỷ lệ lớp 1 giảm liên tục qua cả
+năm nhóm. Trong nhóm điểm thấp nhất, 7\,470 trên 49\,092 hồ sơ gặp
+khó khăn thanh toán. Trong nhóm điểm cao nhất, con số tương ứng là
+1\,806 trên 49\,086. Tỷ lệ của nhóm đầu cao gấp khoảng 4,14 lần
+nhóm cuối. Chênh lệch 11,54 điểm phần trăm giữa hai đầu phân phối
+cho thấy điểm này giúp phân biệt các nhóm khách hàng có tần suất
+gặp khó khăn thanh toán khác nhau. Phép tính sử dụng 245\,456 hồ sơ
+có điểm hợp lệ.
 
-Một đặc trưng có khả năng phân biệt
-đơn biến thấp vẫn có thể bổ sung
-thông tin thông qua sự tương tác
-với những đặc trưng khác.
+\subsubsection{Tuổi tại thời điểm nộp hồ sơ}
+Nhóm tuổi thấp nhất, với ngưỡng trên xấp xỉ 32 tuổi, có tỷ lệ lớp 1
+là 11,38\%. Ở nhóm cao nhất, từ khoảng 56 tuổi trở lên, tỷ lệ này là
+5,14\%. Tuổi cho thấy một xu hướng phân nhóm rõ, nhưng khoảng cách
+giữa hai đầu nhỏ hơn so với \texttt{EXT\_SOURCE\_2}. Đây là mối
+liên hệ quan sát được trong tập hồ sơ của nghiên cứu. Các nhóm tuổi
+cũng có thể khác nhau về thu nhập, loại hợp đồng và lịch sử tín dụng.
 
-Do đó, IV được sử dụng như một tiêu
-chí khảo sát ban đầu, không phải
-tiêu chí duy nhất để loại bỏ đặc trưng.
+\subsubsection{Tỷ số tín dụng trên thu nhập}
+Tỷ lệ lớp 1 tăng từ 7,40\% ở Q1 lên 8,92\% ở Q3 rồi giảm xuống
+7,19\% ở Q5. Vì vậy, giả định ``tỷ số càng cao thì tỷ lệ gặp khó
+khăn thanh toán càng lớn'' không phù hợp với số liệu phân nhóm.
+Một điểm cần lưu ý là tử số biểu diễn tổng số tiền tín dụng, trong
+khi nghĩa vụ thanh toán theo kỳ còn phụ thuộc vào cấu trúc khoản vay.
+Ở bước xây dựng đặc trưng, nhóm giữ cả tỷ số tín dụng trên thu nhập
+và tỷ số khoản thanh toán định kỳ trên thu nhập để mô tả hai khía
+cạnh này.
 
+% Biểu đồ đường: trục hoành Q1--Q5, trục tung là tỷ lệ TARGET=1.
+% Vẽ ba đường theo đúng ba dòng của bảng trên.
+\IfFileExists{root/images/ty_le_target_theo_ngu_phan_vi.png}{%
+    \begin{figure}[htbp]
+        \centering
+        \includegraphics[width=0.85\linewidth]
+            {root/images/ty_le_target_theo_ngu_phan_vi.png}
+        \caption{Tỷ lệ gặp khó khăn thanh toán theo ngũ phân vị
+        của điểm bên ngoài, tuổi và tỷ số tín dụng trên thu nhập.
+        Các phân vị được xác định riêng cho từng biến.}
+        \label{fig:hc-risk-quintiles}
+    \end{figure}
+}{}
 
-% ============================================================
-\subsubsection{Phân tích sự dư thừa thông tin}
+\subsection{Phân tích kết hợp điểm tín dụng và loại hợp đồng}
 
-Để khảo sát sự dư thừa thông tin giữa
-các đặc trưng định lượng, hệ số tương
-quan Pearson được tính cho từng cặp
-đặc trưng.
+Trong tập phát triển, nhóm vay tiền mặt (\textit{Cash loans}) gồm
+222\,634 hồ sơ, trong đó 18\,566 hồ sơ có nhãn 1, tương ứng 8,34\%.
+Nhóm vay quay vòng (\textit{Revolving loans}) có 1\,294 trường hợp
+mang nhãn 1 trên 23\,374 hồ sơ, tương ứng 5,54\%. Để xem xu hướng
+của điểm bên ngoài có còn xuất hiện trong từng loại hợp đồng hay
+không, nhóm giữ nguyên các ngưỡng ngũ phân vị của
+\texttt{EXT\_SOURCE\_2} trên toàn tập phát triển, sau đó tính lại
+tỷ lệ lớp 1 cho từng loại hợp đồng.
 
-Những cặp có độ lớn hệ số tương quan
-từ 0.90 trở lên được xem là các trường
-hợp cần kiểm tra thêm.
-
-Kết quả cho thấy có 62 cặp đặc trưng
-đạt ngưỡng tương quan này.
-
-Trong đó:
-
-\begin{itemize}
-    \item 58 cặp thuộc nhóm thông tin nhà ở.
-    \item 26 cặp có độ lớn tương quan
-          từ 0.98 trở lên.
-    \item 51 đặc trưng được phân thành
-          16 cụm tương quan cao.
-\end{itemize}
-
-\begin{table}[H]
+\begin{table}[htbp]
     \centering
-    \caption{Một số cặp đặc trưng có tương quan cao}
-    \label{tab:eda_high_correlation_pairs}
     \small
-    \begin{tabularx}{\textwidth}{XXr}
+    \caption{Tỷ lệ $\texttt{TARGET}=1$ theo loại hợp đồng và
+    ngũ phân vị của \texttt{EXT\_SOURCE\_2}.}
+    \label{tab:hc-contract-risk}
+    \begin{tabular}{@{}lrrrrr@{}}
         \toprule
-        \textbf{Đặc trưng thứ nhất}
-        & \textbf{Đặc trưng thứ hai}
-        & \textbf{Pearson} \\
+        Loại hợp đồng & Q1 & Q2 & Q3 & Q4 & Q5 \\
         \midrule
-
-        \texttt{DAYS\_EMPLOYED}
-        & \texttt{FLAG\_EMP\_PHONE}
-        & -0.9998 \\
-
-        \texttt{OBS\_30\_CNT\_SOCIAL\_CIRCLE}
-        & \texttt{OBS\_60\_CNT\_SOCIAL\_CIRCLE}
-        & 0.9985 \\
-
-        \texttt{AMT\_CREDIT}
-        & \texttt{AMT\_GOODS\_PRICE}
-        & 0.9870 \\
-
-        \texttt{REGION\_RATING\_CLIENT}
-        & \texttt{REGION\_RATING\_CLIENT\_W\_CITY}
-        & 0.9508 \\
-
-        \bottomrule
-    \end{tabularx}
-\end{table}
-
-Mối tương quan gần tuyệt đối giữa
-\texttt{DAYS\_EMPLOYED} và
-\texttt{FLAG\_EMP\_PHONE} chủ yếu
-liên quan đến sự tồn tại của giá
-trị canh gác 365243.
-
-Đây là một trường hợp cho thấy giá
-trị bất thường có thể làm sai lệch
-kết quả phân tích tương quan.
-
-Đối với nhóm thông tin nhà ở,
-nhiều đại lượng được biểu diễn
-thông qua ba phiên bản với các
-hậu tố \texttt{\_AVG},
-\texttt{\_MEDI} và \texttt{\_MODE}.
-
-Những phiên bản này có mức tương
-quan cao và có khả năng chứa
-thông tin dư thừa.
-
-Kết quả phân nhóm tương quan
-cho thấy có thể xem xét loại bỏ
-35 trong số 51 đặc trưng thuộc
-các cụm tương quan cao nếu chỉ
-giữ một đặc trưng đại diện
-cho mỗi cụm.
-
-Tuy nhiên, quyết định loại bỏ
-cần được xác nhận bằng thực
-nghiệm mô hình.
-
-\textbf{Định hướng xử lý:}
-
-\begin{itemize}
-    \item Xem xét giữ một phiên bản
-    đại diện cho mỗi đại lượng
-    thuộc nhóm thông tin nhà ở.
-
-    \item Giảm sự dư thừa giữa các
-    đặc trưng thuộc hai cửa sổ
-    quan sát 30 và 60 ngày.
-
-    \item Giữ cả \texttt{AMT\_CREDIT}
-    và \texttt{AMT\_GOODS\_PRICE},
-    đồng thời xây dựng đặc trưng tỷ số
-    giữa hai đại lượng.
-
-    \item Xác định tập đặc trưng cuối
-    cùng dựa trên kết quả lựa chọn
-    đặc trưng và thực nghiệm mô hình.
-\end{itemize}
-
-
-% ============================================================
-\subsubsection{Phân tích sự thay đổi phân phối
-giữa tập huấn luyện và tập kiểm thử}
-
-\paragraph{Đánh giá bằng Population Stability Index}
-
-Population Stability Index (PSI) được
-sử dụng để khảo sát mức độ thay đổi
-phân phối của từng đặc trưng giữa
-tập huấn luyện và tập kiểm thử.
-
-\begin{table}[H]
-    \centering
-    \caption{Phân bố đặc trưng theo mức độ
-             thay đổi phân phối}
-    \label{tab:eda_psi_distribution}
-    \begin{tabularx}{\textwidth}{Xcrr}
-        \toprule
-        \textbf{Mức độ}
-        & \textbf{PSI}
-        & \textbf{Số cột}
-        & \textbf{Tỷ lệ (\%)} \\
-        \midrule
-
-        Ổn định
-        & $<0.10$
-        & 117 & 97.50 \\
-
-        Thay đổi vừa
-        & $[0.10,0.25)$
-        & 3 & 2.50 \\
-
-        Thay đổi đáng kể
-        & $\geq0.25$
-        & 0 & 0.00 \\
-
-        \midrule
-        \multicolumn{2}{l}{\textbf{Tổng cộng}}
-        & \textbf{120}
-        & \textbf{100.00} \\
-
-        \bottomrule
-    \end{tabularx}
-\end{table}
-
-Xét riêng từng đặc trưng, phần lớn
-các cột có phân phối tương đối ổn định
-theo các ngưỡng PSI được sử dụng.
-
-Tuy nhiên, chỉ số PSI đơn biến không
-phản ánh đầy đủ sự thay đổi đồng thời
-trong mối quan hệ giữa nhiều đặc trưng.
-
-
-\paragraph{Đặc trưng hằng trong tập kiểm thử}
-
-Có 11 đặc trưng thuộc nhóm
-\texttt{FLAG\_DOCUMENT\_*}
-chỉ nhận giá trị 0 trên toàn bộ
-tập kiểm thử.
-
-Trong tập huấn luyện, các đặc trưng
-này có giá trị IV không vượt quá
-0.0028.
-
-Điều này cho thấy chúng có khả
-năng phân biệt đơn biến thấp và
-không tạo ra sự khác biệt giữa
-các hồ sơ trong tập kiểm thử.
-
-Do đó, đây là nhóm đặc trưng
-được xem xét loại bỏ trong
-quá trình tiền xử lý.
-
-
-\paragraph{Đánh giá bằng Adversarial Validation}
-
-Để khảo sát sự thay đổi phân phối
-ở cấp độ đa biến, một mô hình phân
-loại phụ được xây dựng với mục tiêu
-phân biệt các quan sát thuộc tập
-huấn luyện và tập kiểm thử.
-
-Kết quả thực nghiệm được trình bày
-trong Bảng~\ref{tab:eda_adversarial_validation}.
-
-\begin{table}[H]
-    \centering
-    \caption{Kết quả Adversarial Validation}
-    \label{tab:eda_adversarial_validation}
-    \begin{tabular}{lr}
-        \toprule
-        \textbf{Chỉ tiêu}
-        & \textbf{ROC-AUC} \\
-        \midrule
-
-        Kết quả tổng thể & 0.8997 \\
-        Giá trị nhỏ nhất giữa các fold & 0.8962 \\
-        Giá trị lớn nhất giữa các fold & 0.9015 \\
-
+        Vay tiền mặt
+            & 15,59\% & 9,41\% & 7,18\% & 5,55\% & 3,87\% \\
+        Vay quay vòng
+            & 11,19\% & 6,57\% & 5,28\% & 3,47\% & 1,97\% \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-ROC-AUC đạt 0.8997 cho thấy mô hình
-có khả năng phân biệt rõ ràng giữa
-tập huấn luyện và tập kiểm thử.
+Tỷ lệ khó khăn thanh toán giảm theo điểm bên ngoài trong cả hai
+loại hợp đồng. Đồng thời, ở cả năm khoảng điểm, nhóm vay tiền mặt
+đều có tỷ lệ lớp 1 cao hơn nhóm vay quay vòng. Ví dụ, ngay trong
+nhóm điểm thấp nhất, tỷ lệ lần lượt là 15,59\% và 11,19\%.
+Như vậy, loại hợp đồng cung cấp thêm ngữ cảnh khi diễn giải cùng
+một khoảng điểm. Kết quả cũng cho thấy vì sao việc chỉ báo cáo một
+tỷ lệ trung bình cho toàn bộ khách hàng có thể che khuất sự khác
+biệt giữa các nhóm sản phẩm.
 
-Kết quả này cho thấy sự khác biệt
-đa biến giữa hai tập dữ liệu lớn
-hơn đáng kể so với những gì được
-phản ánh qua PSI đơn biến.
+\subsection{Tương quan và mức độ trùng lặp thông tin giữa các biến}
 
-Các nguồn khác biệt đáng chú ý
-liên quan đến cơ cấu sản phẩm tín
-dụng, kỳ hạn khoản vay và cách
-ghi nhận số lần tra cứu Credit
-Bureau.
+Nhóm sử dụng hệ số tương quan hạng Spearman để kiểm tra mức độ
+đồng biến giữa các thuộc tính. Với mỗi cặp, phép tính chỉ dùng các
+hồ sơ có đủ cả hai giá trị. Số quan sát hợp lệ được trình bày cùng
+hệ số tương quan để làm rõ mẫu dùng cho từng phép so sánh.
 
-Đặc biệt, tỷ số giữa số tiền vay
-và số tiền thanh toán định kỳ:
-
-\begin{equation}
-    R_{\mathrm{credit/annuity}}
-    =
-    \frac{\mathrm{AMT\_CREDIT}}
-         {\mathrm{AMT\_ANNUITY}}
-\end{equation}
-
-có giá trị PSI bằng 1.2204,
-thể hiện sự thay đổi phân phối
-đáng kể giữa hai tập dữ liệu.
-
-Trong khi đó, việc xây dựng đặc
-trưng tổng hợp số lần tra cứu
-Credit Bureau trong ba tháng
-cho kết quả ổn định hơn.
-
-\begin{table}[H]
+\begin{table}[htbp]
     \centering
-    \caption{PSI của một số đặc trưng
-             liên quan đến sự thay đổi phân phối}
-    \label{tab:eda_derived_feature_psi}
     \small
-    \begin{tabularx}{\textwidth}{Xr}
+    \caption{Tương quan hạng Spearman trên tập phát triển.}
+    \label{tab:hc-eda-spearman}
+    \begin{tabular}{@{}llrr@{}}
         \toprule
-        \textbf{Đặc trưng}
-        & \textbf{PSI} \\
+        Biến thứ nhất & Biến thứ hai & Số hồ sơ & Spearman \\
         \midrule
-
-        Tỷ số
-        \texttt{AMT\_CREDIT / AMT\_ANNUITY}
-        & 1.2204 \\
-
-        \texttt{AMT\_REQ\_CREDIT\_BUREAU\_MON}
-        & 0.1392 \\
-
-        Tổng số lần tra cứu Credit Bureau
-        trong ba tháng
-        & 0.0263 \\
-
+        Số tiền tín dụng & Giá hàng hóa        & 245\,788 & 0,985 \\
+        Số tiền tín dụng & Thanh toán định kỳ  & 245\,998 & 0,830 \\
+        Số tiền tín dụng & Thu nhập            & 246\,008 & 0,409 \\
+        \texttt{EXT\_SOURCE\_2} & \texttt{EXT\_SOURCE\_3}
+                                                & 196\,771 & 0,105 \\
         \bottomrule
-    \end{tabularx}
+    \end{tabular}
 \end{table}
 
-Kết quả cho thấy việc xây dựng đặc
-trưng mới có thể làm giảm hoặc làm
-tăng mức độ thay đổi phân phối.
+Số tiền tín dụng và giá hàng hóa có thứ hạng gần như đồng biến
+hoàn toàn. Dù vậy, hai đại lượng có ý nghĩa nghiệp vụ riêng. Giá
+hàng hóa mô tả giá trị đối tượng mua, còn số tiền tín dụng mô tả
+giá trị được tài trợ. Tỷ số giữa chúng biểu diễn phần chênh lệch
+tương đối mà hai biến tuyệt đối khó thể hiện trực tiếp. Ngược lại,
+hai nguồn điểm bên ngoài có tương quan hạng thấp trên các hồ sơ có
+đủ cả hai điểm. Kết quả này là cơ sở để giữ các điểm thành phần
+và bổ sung biến tổng hợp, thay vì chọn một điểm đại diện chỉ dựa
+vào tên nhóm biến.
 
-Do đó, những đặc trưng được tạo ra
-trong các phần tiếp theo cần được
-đánh giá đồng thời về khả năng dự
-đoán và tính ổn định giữa tập huấn
-luyện và tập kiểm thử.
+\subsection{Giá trị khuyết và khả năng sử dụng từng nguồn}
 
-Sự khác biệt phân phối cũng đặt
-ra giới hạn đối với khả năng sử
-dụng kết quả cross-validation để
-ước lượng hiệu năng trên tập kiểm
-thử của cuộc thi.
+Trong bảng hồ sơ có nhãn, 296\,160 trên 307\,511 hồ sơ thiếu ít
+nhất một trường trước khi chuẩn hóa các mã khuyết. Nếu chỉ giữ
+các dòng đầy đủ, số hồ sơ còn lại là 11\,351, tương đương 3,69\%.
+Để xác định những biến chịu ảnh hưởng rõ nhất, nhóm kiểm tra riêng
+từng trường trên 246\,008 hồ sơ của tập phát triển sau làm sạch.
 
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Mức độ thiếu của một số thuộc tính trên tập phát triển.}
+    \label{tab:hc-missing-development}
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Thuộc tính & Số hồ sơ thiếu & Tỷ lệ thiếu \\
+        \midrule
+        \texttt{COMMONAREA\_AVG}    & 171\,841 & 69,85\% \\
+        \texttt{OWN\_CAR\_AGE}      & 162\,339 & 65,99\% \\
+        \texttt{EXT\_SOURCE\_1}     & 138\,633 & 56,35\% \\
+        \texttt{OCCUPATION\_TYPE}   &  77\,103 & 31,34\% \\
+        \texttt{EXT\_SOURCE\_3}     &  48\,877 & 19,87\% \\
+        \texttt{EXT\_SOURCE\_2}     &       552 &  0,22\% \\
+        \texttt{AMT\_ANNUITY}       &        10 & $<0,01\%$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
 
-% ============================================================
-\subsubsection{Tổng hợp kết quả phân tích
-bảng hồ sơ vay}
+Mức thiếu chênh lệch đáng kể ngay trong cùng một nhóm thuộc tính.
+Chẳng hạn, hơn một nửa tập phát triển thiếu \texttt{EXT\_SOURCE\_1},
+trong khi chỉ 552 hồ sơ thiếu \texttt{EXT\_SOURCE\_2}. Vì vậy, nếu
+yêu cầu đầy đủ cả ba điểm trước khi tính bất kỳ biến tổng hợp nào,
+nhiều hồ sơ có thông tin sử dụng được sẽ bị bỏ qua. Ngược lại,
+nếu tính trung bình trên các điểm hiện có, biến tổng hợp chỉ còn
+thiếu ở 144 hồ sơ. Khi diễn giải kết quả, cần lưu ý trung bình của
+một nguồn và trung bình của ba nguồn có mức độ hỗ trợ thông tin
+khác nhau.
 
-Từ các kết quả phân tích trên,
-những vấn đề chính của bảng
-\texttt{application} được tổng hợp
-như sau:
-
-\begin{itemize}
-    \item Dữ liệu khuyết tập trung
-    theo các nhóm thông tin và
-    có khả năng mang tín hiệu
-    dự đoán.
-
-    \item Một số giá trị đặc biệt
-    cần được xử lý theo ý nghĩa
-    nghiệp vụ thay vì theo kiểu
-    dữ liệu vật lý.
-
-    \item Khả năng phân biệt đơn
-    biến tập trung vào một số
-    ít đặc trưng, đặc biệt là
-    các điểm tín dụng bên ngoài.
-
-    \item Các đặc trưng định lượng
-    có thể có mối quan hệ phi
-    tuyến với biến mục tiêu.
-
-    \item Các đặc trưng định tính
-    có nhiều nhóm hiếm cần được
-    xử lý để hạn chế quá khớp.
-
-    \item Nhóm thông tin nhà ở
-    chứa nhiều đặc trưng tương
-    quan cao và dư thừa thông tin.
-
-    \item Tồn tại sự khác biệt đáng
-    kể về phân phối đa biến giữa
-    tập huấn luyện và tập kiểm thử.
-\end{itemize}
-
-
-
+\clearpage
 \section{Tiền xử lý dữ liệu}
+\label{sec:hc-preprocessing}
 
+\subsection{Cố định tập phát triển, tập kiểm định và các phần đánh giá chéo}
+
+Nhóm lấy hồ sơ khách hàng làm đơn vị phân chia. Từ 307\,511 hồ sơ
+có nhãn, 80\% được dùng làm tập phát triển và 20\% được giữ cho lần
+kiểm định cuối. Danh sách \texttt{SK\_ID\_CURR} của từng tập được
+cố định để các bước làm sạch, ghép lịch sử và huấn luyện về sau có
+thể tái sử dụng cùng một tập khách hàng.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Thành phần các tập dữ liệu của nghiên cứu.}
+    \label{tab:hc-data-split}
+    \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        Tập & Số hồ sơ & Số hồ sơ lớp 1 & Tỷ lệ lớp 1 \\
+        \midrule
+        Phát triển          & 246\,008 & 19\,860 & 8,073\% \\
+        Kiểm định cuối      &  61\,503 &  4\,965 & 8,073\% \\
+        Kiểm thử của Kaggle &  48\,744 &      -- & -- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Tập phát triển được chia thành năm phần đánh giá chéo. Trong mỗi
+lượt, phần đánh giá gồm 49\,201 hoặc 49\,202 hồ sơ, còn phần học
+gồm 196\,806 hoặc 196\,807 hồ sơ. Tỷ lệ lớp 1 ở từng phần đánh giá
+xấp xỉ 8,073\%. Thiết kế này cho phép so sánh các mô hình trên cùng
+các quan sát và giữ riêng 61\,503 hồ sơ cho đánh giá cuối. Các phép
+thống kê mô tả có dùng nhãn ở Mục~\ref{sec:hc-eda} chỉ sử dụng
+tập phát triển.
+
+\subsection{Chuẩn hóa chuỗi và xử lý các mã giá trị đặc biệt}
+
+Nhóm áp dụng quy tắc làm sạch theo ý nghĩa của từng cột. Với trường
+văn bản, các khoảng trắng thừa ở hai đầu được loại bỏ và chuỗi rỗng
+được chuyển sang giá trị khuyết. Những mã như \texttt{XNA} và
+\texttt{XAP} được kiểm tra theo trường vì cùng một chuỗi có thể
+mang ý nghĩa khác nhau trong các thuộc tính khác nhau.
+
+Đối với \texttt{DAYS\_EMPLOYED}, dữ liệu sử dụng ngày nộp hồ sơ làm
+mốc. Giá trị 365\,243 là mã đặc biệt, xuất hiện 55\,374 lần trong
+bảng hồ sơ có nhãn và 9\,274 lần trong bảng kiểm thử. Nếu quy đổi
+trực tiếp sang năm làm việc, mã này sẽ tạo ra thâm niên vô nghĩa.
+Nhóm chuyển các giá trị đó thành khuyết trước khi tính thâm niên
+và tỷ số thâm niên trên tuổi. Trong \texttt{CODE\_GENDER}, bốn
+quan sát mang mã \texttt{XNA} của bảng có nhãn cũng được chuyển
+thành khuyết.
+
+Mã 365\,243 còn xuất hiện trong một số trường thời gian của lịch
+sử hồ sơ vay. Riêng \texttt{DAYS\_FIRST\_DRAWING} có 934\,444
+giá trị mang mã này. Nếu giữ nguyên và sử dụng để tìm thời điểm
+lớn nhất, mã quy ước có thể lấn át toàn bộ các ngày quan sát thực.
+Quy trình chuẩn hóa mã ở những cột ngày đã xác định trước khi
+tính toán đặc trưng thời gian.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Số ô được ghi nhận là khuyết trước và sau chuẩn hóa.}
+    \label{tab:hc-cleaning-results}
+    \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        Bảng & Trước xử lý & Sau xử lý & Tăng thêm \\
+        \midrule
+        \texttt{application\_train}
+            & 8\,388\,094 & 9\,207\,843 & 819\,749 \\
+        \texttt{application\_test}
+            & 1\,285\,385 & 1\,413\,693 & 128\,308 \\
+        \texttt{previous\_application}
+            & 10\,288\,585 & 12\,615\,423 & 2\,326\,838 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Số ô khuyết tăng vì chuỗi rỗng và các mã quy ước trước đây được
+lưu như giá trị thông thường. Sau làm sạch, cả tám bảng giữ nguyên
+số dòng. Các cột khóa và nhãn được đối chiếu trước và sau xử lý.
+Với những giá trị chỉ có dấu hiệu bất thường nhưng chưa đủ căn cứ
+xác định là lỗi, quy trình ghi nhận để kiểm tra và giữ giá trị gốc.
+
+\subsection{Xử lý các bản ghi không tìm thấy khoản vay cha}
+
+Việc thiếu khóa tham chiếu có hệ quả khác nhau tùy theo đường liên
+kết về khách hàng. Trong \texttt{bureau\_balance}, mỗi dòng chỉ
+mang mã khoản vay \texttt{SK\_ID\_BUREAU}. Muốn xác định khách hàng
+của một quan sát theo tháng, cần đi qua bảng \texttt{bureau}.
+Kiểm tra cho thấy 3\,120\,184 dòng theo tháng, tương ứng 43\,041
+mã khoản vay, không có bản ghi cha trong \texttt{bureau}. Các dòng
+này được giữ ở dữ liệu đã làm sạch, nhưng thiếu căn cứ để gán cho
+một khách hàng khi xây dựng đặc trưng.
+
+Ba bảng lịch sử nội bộ có cả mã khoản vay \texttt{SK\_ID\_PREV}
+và mã khách hàng \texttt{SK\_ID\_CURR}. Do đó, nếu thiếu bản ghi
+cha trong \texttt{previous\_application} nhưng mã khách hàng vẫn
+hợp lệ, lịch sử quan sát được vẫn có thể sử dụng khi tổng hợp về
+khách hàng. Bảng~\ref{tab:hc-orphan-handling} thể hiện quy mô của
+sự khác biệt này.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Các dòng không khớp mã khoản vay cha trong bảng tham chiếu.}
+    \label{tab:hc-orphan-handling}
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Bảng lịch sử & Số dòng không khớp & Tỷ lệ trên bảng \\
+        \midrule
+        \texttt{bureau\_balance}        & 3\,120\,184 & 11,43\% \\
+        \texttt{POS\_CASH\_balance}     &     340\,561 &  3,41\% \\
+        \texttt{credit\_card\_balance}  & 1\,082\,816 & 28,20\% \\
+        \texttt{installments\_payments} & 1\,250\,826 &  9,19\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Nếu yêu cầu mọi bản ghi thẻ đều phải khớp một hồ sơ vay trước đây,
+hơn một triệu quan sát theo tháng sẽ bị loại dù bảng thẻ có sẵn mã
+khách hàng hợp lệ. Vì vậy, quy trình kiểm tra riêng khả năng xác
+định chủ sở hữu và khả năng tìm thấy hồ sơ vay cha. Hai kết quả
+kiểm tra này phục vụ hai mục đích khác nhau.
+
+\subsection{Phân biệt kỳ trả góp và lần thanh toán}
+
+Bảng \texttt{installments\_payments} có 13\,605\,401 dòng thanh toán
+nhưng chỉ có 12\,951\,918 kỳ trả góp phân biệt. Trong 640\,905 kỳ
+xuất hiện trên nhiều dòng, 640\,238 kỳ có nhiều ngày thanh toán.
+Kiểm tra cũng cho thấy không có dòng trùng hoàn toàn và không có
+kỳ nào ghi nhận nhiều giá trị khác nhau cho số tiền phải trả theo
+lịch. Kết quả này phù hợp với việc một nghĩa vụ thanh toán có thể
+được thực hiện qua nhiều giao dịch.
+
+Ví dụ, giả sử một kỳ có số tiền phải trả là 1\,000 và khách hàng
+thanh toán hai lần, lần lượt 600 và 400. Nếu cộng cả hai cột theo
+dòng, số tiền thực trả là 1\,000 nhưng số tiền phải trả bị nhân đôi
+thành 2\,000, khiến tỷ lệ thanh toán bị tính sai thành 50\%.
+Nếu bỏ dòng thứ hai như một bản ghi trùng, tỷ lệ lại bị tính sai
+thành 60\%. Vì vậy, nhóm cộng số tiền thực trả của từng giao dịch
+trong kỳ và ghi nhận số tiền phải trả đúng một lần. Trong ví dụ
+này, tỷ lệ đúng là 100\%.
+
+\subsection{Kiểm soát thời điểm quan sát}
+
+Các bảng lịch sử dùng thời điểm nộp hồ sơ hiện tại làm mốc 0. Quy
+trình kiểm tra mốc ngày hoặc tháng trước khi đưa bản ghi vào phép
+tổng hợp. Với hồ sơ vay trước đây, ngày ra quyết định phải nằm tại
+hoặc trước mốc 0. Với lịch sử theo tháng, chỉ các trạng thái đáp
+ứng điều kiện thời gian mới được dùng. Đối với thông tin cập nhật
+của \texttt{bureau}, 17 dòng có thời điểm cập nhật thiếu hoặc sau
+mốc quan sát bị loại khỏi các phép tính phụ thuộc vào lần cập nhật.
+
+Đối với trả góp, ngày đến hạn và ngày thanh toán thực tế có vai trò
+khác nhau. Một kỳ có thể đã đến hạn dù chưa quan sát được giao dịch
+thanh toán hợp lệ. Có 2\,905 dòng được che thông tin thanh toán
+chưa quan sát được khi tạo đặc trưng. Việc giữ riêng số kỳ đến hạn
+và số kỳ có thông tin thanh toán giúp xác định đúng mẫu số khi
+tính tỷ lệ trả thiếu hoặc mức chậm trả.
+
+\clearpage
 \section{Xây dựng và lựa chọn đặc trưng}
+\label{sec:hc-features}
+
+\subsection{Đặc trưng từ hồ sơ hiện tại}
+
+Sau khi loại khóa khách hàng và nhãn khỏi danh sách đầu vào, bảng
+hồ sơ hiện tại cung cấp 120 biến gốc. Nhóm xây dựng thêm 10 biến
+để mô tả quy mô tương đối của khoản vay, đặc điểm theo vòng đời
+của khách hàng và mức điểm từ các nguồn bên ngoài.
+Bảng~\ref{tab:hc-app-features} trình bày toàn bộ 10 biến theo
+ý nghĩa và phép tính.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Mười đặc trưng xây dựng từ hồ sơ đề nghị vay hiện tại.}
+    \label{tab:hc-app-features}
+    \begin{tabular}{@{}p{0.36\linewidth}p{0.54\linewidth}@{}}
+        \toprule
+        Đặc trưng & Cách xác định \\
+        \midrule
+        Tín dụng trên thu nhập
+            & Số tiền tín dụng chia tổng thu nhập. \\
+        Thanh toán định kỳ trên thu nhập
+            & Khoản thanh toán định kỳ chia tổng thu nhập. \\
+        Tín dụng trên thanh toán định kỳ
+            & Số tiền tín dụng chia khoản thanh toán định kỳ. \\
+        Tín dụng trên giá hàng hóa
+            & Số tiền tín dụng chia giá hàng hóa. \\
+        Thu nhập trên thành viên
+            & Tổng thu nhập chia số thành viên gia đình. \\
+        Tuổi khách hàng
+            & $-\texttt{DAYS\_BIRTH}/365{,}25$. \\
+        Thâm niên làm việc
+            & $-\texttt{DAYS\_EMPLOYED}/365{,}25$ sau làm sạch. \\
+        Thâm niên trên tuổi
+            & Số năm làm việc chia tuổi tại thời điểm nộp hồ sơ. \\
+        Điểm bên ngoài trung bình
+            & Trung bình các điểm \texttt{EXT\_SOURCE} hiện có. \\
+        Độ phân tán điểm bên ngoài
+            & Độ lệch chuẩn tổng thể của các điểm hiện có. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Các tỷ số tài chính chỉ được tính khi mẫu số dương. Chẳng hạn, nếu
+thu nhập bị thiếu hoặc bằng 0, tỷ số tín dụng trên thu nhập được để
+khuyết. Đối với biến thời gian, tuổi được tính từ giá trị
+\texttt{DAYS\_BIRTH} âm và thâm niên được tính từ
+\texttt{DAYS\_EMPLOYED} không dương sau khi xử lý mã đặc biệt.
+Tỷ số tín dụng trên thanh toán định kỳ được diễn giải như một tỷ số
+quy mô. Việc suy ra kỳ hạn hợp đồng còn cần thông tin về lãi suất
+và lịch trả nợ.
+
+Với các điểm bên ngoài, độ lệch chuẩn được tính trên số nguồn có
+giá trị, với quy ước chia cho số nguồn quan sát được. Khi chỉ có
+một điểm, độ lệch chuẩn bằng 0 theo định nghĩa này. Vì thế, giá trị
+0 có thể xuất hiện do chỉ có một nguồn hoặc do nhiều nguồn cho cùng
+một điểm. Việc giữ lại ba biến điểm gốc bảo toàn thông tin cần thiết
+để phân biệt các trường hợp đó.
+
+\subsection{Tổng hợp lịch sử tín dụng bên ngoài}
+
+Nguồn \texttt{bureau} mô tả từng khoản tín dụng được ghi nhận tại
+các tổ chức khác, còn \texttt{bureau\_balance} mô tả trạng thái của
+khoản tín dụng theo tháng. Nhóm tổng hợp trạng thái tháng về
+\texttt{SK\_ID\_BUREAU}, ghép với khoản vay tương ứng trong
+\texttt{bureau}, rồi tổng hợp các khoản vay theo
+\texttt{SK\_ID\_CURR}. Thứ tự này tránh việc thông tin cấp khoản
+vay, chẳng hạn số tiền tín dụng, bị cộng lặp theo số tháng quan sát.
+
+Các biến thu được mô tả số khoản vay, tỷ lệ khoản đang hoạt động,
+quy mô tín dụng, dư nợ, mức quá hạn lớn nhất và số khoản tín dụng
+gần đây trong cửa sổ 365 ngày. Với trạng thái thanh toán theo tháng,
+nhóm xây dựng hai cách tổng hợp tỷ lệ quá hạn. Gọi $L_j$ là số
+tháng quá hạn và $K_j$ là số tháng biết trạng thái của khoản vay $j$.
+Với $m$ khoản có $K_j>0$, hai đại lượng là
+\[
+    r_{\mathrm{theo\ khoan}}
+       = \frac{1}{m}\sum_{j=1}^{m}\frac{L_j}{K_j},
+    \qquad
+    r_{\mathrm{theo\ thang}}
+       = \frac{\sum_{j=1}^{m} L_j}{\sum_{j=1}^{m} K_j}.
+\]
+
+Ví dụ, một khách hàng có hai khoản vay. Khoản thứ nhất quá hạn một
+trong hai tháng biết trạng thái, khoản thứ hai quá hạn một trong
+mười tháng. Trung bình theo khoản là $(50\%+10\%)/2=30\%$,
+trong khi tỷ lệ theo tổng số tháng là $2/12=16,67\%$. Đại lượng
+đầu cho mỗi khoản vay trọng số bằng nhau. Đại lượng sau cho mỗi
+tháng biết trạng thái trọng số bằng nhau. Cả hai cùng được giữ để
+bảo toàn sự khác biệt này.
+
+\subsection{Đặc trưng từ các hồ sơ vay trước đây}
+
+Từ \texttt{previous\_application}, nhóm tổng hợp các quyết định
+đã quan sát được trước hoặc tại thời điểm nộp hồ sơ hiện tại.
+Số lần nộp hồ sơ phản ánh mức độ hoạt động tín dụng. Tỷ lệ được
+duyệt và tỷ lệ bị từ chối mô tả kết quả của các lần đề nghị cấp tín
+dụng. Các biến về số tiền gồm mức tín dụng trung bình, mức lớn nhất,
+tổng tín dụng của các hồ sơ được duyệt và tỷ số giữa số tiền tín
+dụng với số tiền đề nghị.
+
+Hai nhóm biến thời gian cung cấp góc nhìn bổ sung. Thời điểm quyết
+định gần nhất mô tả khoảng cách với hồ sơ hiện tại, còn số hồ sơ
+trong 365 ngày gần nhất mô tả tần suất hoạt động gần đây. Hai khách
+hàng có cùng tổng số hồ sơ trong quá khứ vẫn có thể khác nhau đáng
+kể nếu một người tập trung nộp nhiều hồ sơ trong năm gần nhất.
+
+\subsection{Đặc trưng từ POS/Cash và thẻ tín dụng}
+
+Hai bảng này ghi nhận trạng thái theo tháng. Trước tiên, nhóm tổng
+hợp các quan sát thuộc cùng một khoản vay. Sau đó, các thống kê
+cấp khoản vay được tổng hợp lên khách hàng. Đối với POS/Cash,
+các biến gồm số khoản vay, số quan sát tháng, số ngày quá hạn lớn
+nhất, mức quá hạn trung bình theo khoản và tổng số kỳ còn lại
+tại bản ghi gần nhất của mỗi khoản.
+
+Đối với thẻ tín dụng, mức sử dụng hạn mức được xác định từ số dư
+và hạn mức hợp lệ tại cùng thời điểm. Nhóm sử dụng cả mức sử dụng
+trung bình theo khoản lẫn mức cao nhất từng quan sát. Đại lượng
+đầu mô tả hành vi thường xuyên, còn đại lượng sau phản ánh thời
+điểm khách hàng sử dụng hạn mức nhiều nhất. Dư nợ và hạn mức gần
+nhất được lấy ở bản ghi cuối của từng khoản trước khi cộng lên
+khách hàng. Cộng số dư của tất cả các tháng sẽ đếm lặp dư nợ
+được duy trì qua nhiều kỳ.
+
+\subsection{Đặc trưng từ hành vi trả góp}
+
+Dữ liệu trả góp được tổng hợp qua ba cấp: lần thanh toán, kỳ đến
+hạn và khoản vay. Tại kỳ $k$, gọi $A_k$ là số tiền phải trả theo
+lịch và $P_{ki}$ là số tiền thực trả ở lần thanh toán $i$ đã quan
+sát được. Tỷ lệ thực trả của kỳ được xác định bằng
+\[
+    r_k = \frac{\sum_i P_{ki}}{A_k},
+    \qquad A_k>0.
+\]
+Việc tính tỷ lệ ở cấp kỳ bảo đảm một kỳ thanh toán thành nhiều lần
+vẫn chỉ đóng góp một nghĩa vụ phải trả vào mẫu số. Ngày thanh toán
+quan sát được cũng được đối chiếu với ngày đến hạn để xác định độ
+trễ. Khi thiếu ngày hoặc số tiền thực trả, quy trình giữ lại sự
+khác biệt giữa kỳ đã đến hạn và kỳ có đủ bằng chứng thanh toán.
+
+Từ các đại lượng trên, nhóm xây dựng số kỳ đến hạn, số kỳ biết
+thông tin thanh toán, số kỳ có nhiều bản ghi, tổng tiền thực trả
+đã quan sát, tỷ lệ thực trả trung bình theo khoản, mức chậm lớn
+nhất và tỷ lệ kỳ trả thiếu trung bình theo khoản. Các biến đếm cho
+biết lượng lịch sử hỗ trợ cho một tỷ lệ. Chẳng hạn, tỷ lệ trả thiếu
+50\% từ hai kỳ và 50\% từ hai mươi kỳ có cùng giá trị số nhưng
+dựa trên lượng quan sát khác nhau.
+
+\subsection{Độ phủ lịch sử và cờ hiện diện}
+
+Mỗi nhóm lịch sử có một biến nhị phân
+$\texttt{HAS\_SOURCE}\in\{0,1\}$ để ghi nhận khách hàng có ít nhất
+một bản ghi lịch sử hợp lệ ở nguồn tương ứng. Bảng~
+\ref{tab:hc-history-coverage-final} trình bày độ phủ trên toàn bộ
+bảng hồ sơ có nhãn và bảng kiểm thử của Kaggle. Số biến của mỗi
+nguồn đã bao gồm cờ hiện diện.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Số đặc trưng lịch sử và tỷ lệ hồ sơ có lịch sử hợp lệ.}
+    \label{tab:hc-history-coverage-final}
+    \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        Nguồn lịch sử & Số biến & Hồ sơ có nhãn & Kiểm thử Kaggle \\
+        \midrule
+        Bureau và số dư theo tháng & 17 & 85,68\% & 86,82\% \\
+        Hồ sơ vay trước đây        & 10 & 94,65\% & 98,06\% \\
+        POS/Cash                   &  6 & 94,12\% & 98,08\% \\
+        Thẻ tín dụng               &  8 & 28,26\% & 34,16\% \\
+        Thanh toán trả góp         &  9 & 94,84\% & 98,36\% \\
+        \midrule
+        Tổng số biến lịch sử       & 50 & & \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Thẻ tín dụng có độ phủ thấp nhất ở cả hai tập. Trên bảng có nhãn,
+chỉ 86\,905 trong số 307\,511 khách hàng có lịch sử thẻ hợp lệ.
+Độ phủ ở tập kiểm thử cao hơn khoảng 5,90 điểm phần trăm. Do đó,
+việc đánh giá đặc trưng thẻ cần xét cả hành vi sử dụng thẻ và khả
+năng quan sát được hành vi đó. Cờ \texttt{HAS\_CREDIT\_CARD}
+cho phép phân biệt khách hàng chưa có lịch sử thẻ với khách hàng
+có thẻ và có mức sử dụng quan sát được bằng 0.
+
+% Biểu đồ cột ghép theo năm nguồn, hai cột cho mỗi nguồn.
+% Dữ liệu lấy trực tiếp từ bảng độ phủ phía trên.
+\IfFileExists{root/images/do_phu_lich_su_train_test.png}{%
+    \begin{figure}[htbp]
+        \centering
+        \includegraphics[width=0.85\linewidth]
+            {root/images/do_phu_lich_su_train_test.png}
+        \caption{Độ phủ của năm nguồn lịch sử tín dụng trên hồ sơ
+        có nhãn và tập kiểm thử của Kaggle.}
+        \label{fig:hc-history-coverage-final}
+    \end{figure}
+}{}
+
+\subsection{Lựa chọn đặc trưng và kiểm tra bộ dữ liệu đầu ra}
+
+Việc lựa chọn ở giai đoạn chuẩn bị dữ liệu dựa trên ba tiêu chí.
+Thứ nhất, biến phải có ý nghĩa tại thời điểm dự báo. Thứ hai, phép
+tổng hợp phải bảo toàn đơn vị quan sát cuối cùng là khách hàng.
+Thứ ba, biến phải có cùng định nghĩa trên tập phát triển, tập kiểm
+định cuối và tập kiểm thử. Theo các tiêu chí này,
+\texttt{SK\_ID\_CURR} được giữ để liên kết dữ liệu,
+\texttt{TARGET} được giữ làm nhãn và \texttt{fold} được giữ để tái
+lập cách chia. Cả ba trường đều được loại khỏi ma trận đầu vào
+của mô hình.
+
+Bộ đầu vào gồm 120 biến gốc của hồ sơ, 10 biến xây dựng từ hồ sơ
+hiện tại và 50 biến lịch sử, tổng cộng 180 biến dự báo. Trong đó
+có 164 biến số và 16 biến văn bản. Kiểm tra trên tập phát triển
+ghi nhận 109 biến có giá trị khuyết, không có biến nào khuyết hoàn
+toàn và không có biến nào chỉ nhận một giá trị phân biệt trên các
+quan sát hợp lệ. Vì vậy, bước đóng gói giữ cả 180 biến.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Cấu trúc ba tập dữ liệu sau khi xây dựng đặc trưng.}
+    \label{tab:hc-datasets-final}
+    \begin{tabular}{@{}lrrrl@{}}
+        \toprule
+        Tập & Số hồ sơ & Biến dự báo & Tổng số cột & Cột bổ sung \\
+        \midrule
+        Phát triển
+            & 246\,008 & 180 & 183 & Khóa, nhãn, fold \\
+        Kiểm định cuối
+            & 61\,503 & 180 & 182 & Khóa, nhãn \\
+        Kiểm thử Kaggle
+            & 48\,744 & 180 & 181 & Khóa \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Sau khi ghép từng nguồn lịch sử, số dòng và thứ tự mã khách hàng
+được đối chiếu với bảng hồ sơ ban đầu. Kết quả xác nhận các phép
+ghép bảo toàn một dòng cho mỗi khách hàng và cả ba tập có cùng
+180 cột dự báo. Các kết quả EDA giải thích lý do đưa từng nhóm biến
+vào bộ đầu vào chung. Để kết luận một nguồn lịch sử cải thiện
+khả năng dự báo bao nhiêu, bước thực nghiệm cần so sánh các mô
+hình có và không có nguồn đó trên cùng các phần đánh giá chéo.

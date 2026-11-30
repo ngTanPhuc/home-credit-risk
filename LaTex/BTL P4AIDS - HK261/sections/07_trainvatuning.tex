@@ -48,6 +48,7 @@ Bước E2 giữ nguyên cấu hình LightGBM mặc định và 5 fold của E1 
 \caption{Kết quả ablation cộng dồn theo nhóm biến (E2, bảng B1)}
 \label{tab:ablation}
 \scriptsize
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{llrrrrrrr}
 \hline
 \textbf{Tập biến} & \textbf{Nhóm thêm} & \textbf{Số biến} & \textbf{ROC-AUC (mean $\pm$ std)} & \textbf{$\Delta$AUC} & \textbf{KS} & \textbf{PR-AUC} & \textbf{Brier} & \textbf{ECE} \\
@@ -60,10 +61,10 @@ Bước E2 giữ nguyên cấu hình LightGBM mặc định và 5 fold của E1 
 \texttt{plus\_credit\_card} & \texttt{credit\_card} & 171 & 0,77593 $\pm$ 0,00181 & +0,00393 & 0,41438 & 0,26351 & 0,06674 & 0,00438 \\
 \texttt{plus\_installments} & \texttt{installments} & 180 & \textbf{0,77836 $\pm$ 0,00178} & +0,00243 & 0,41866 & 0,26805 & 0,06654 & 0,00434 \\
 \hline
-\end{tabular}
+\end{tabular}}
 \end{table}
 
-Tập đầy đủ \texttt{plus\_installments} (180 biến) được chọn làm đầu vào cố định cho E3--E7 vì ba lý do. Thứ nhất, mọi nhóm biến đều đóng góp dương: 10 biến tỷ lệ từ bảng chính tạo bước nhảy lớn nhất (+0,00635, khoảng 26\% tổng mức tăng), kế tiếp là \texttt{bureau} (+0,00457) và bốn nhóm lịch sử nội bộ còn lại cộng thêm +0,01214 AUC. Thứ hai, độ lệch chuẩn giữa các fold giảm gần một nửa (từ 0,00337 xuống 0,00178), cho thấy mô hình ổn định hơn rõ rệt. Thứ ba, chi phí tăng rất nhẹ (12,8 giây lên 17,1 giây cho cả 5 fold, đỉnh bộ nhớ 2.500 MB $\ll$ 16 GB), nên giữ toàn bộ 180 biến là lựa chọn tối ưu.
+Tập đầy đủ \texttt{plus\_installments} (180 biến) được chọn làm đầu vào cố định cho E3-E7 vì ba lý do. Thứ nhất, mọi nhóm biến đều đóng góp dương: 10 biến tỷ lệ từ bảng chính tạo bước nhảy lớn nhất (+0,00635, khoảng 26\% tổng mức tăng), kế tiếp là \texttt{bureau} (+0,00457) và bốn nhóm lịch sử nội bộ còn lại cộng thêm +0,01214 AUC. Thứ hai, độ lệch chuẩn giữa các fold giảm gần một nửa (từ 0,00337 xuống 0,00178), cho thấy mô hình ổn định hơn rõ rệt. Thứ ba, chi phí tăng rất nhẹ (12,8 giây lên 17,1 giây cho cả 5 fold, đỉnh bộ nhớ 2.500 MB $\ll$ 16 GB), nên giữ toàn bộ 180 biến là lựa chọn tối ưu.
 
 \subsection{Xử lý mất cân bằng lớp (E3)}
 \label{subsec:train-e3}
@@ -74,14 +75,15 @@ Trên tập 180 biến \texttt{plus\_installments} với LightGBM mặc định,
 \caption{Tóm tắt cấu hình siêu tham số và kết quả bốn biến thể cân bằng lớp trong E3}
 \label{tab:train-e3-summary}
 \scriptsize
-\begin{tabular}{p{0.14\linewidth}p{0.34\linewidth}rrrr}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.14\linewidth}>{\raggedright\arraybackslash}p{0.34\linewidth}rrrr}
 \hline
 \textbf{Biến thể} & \textbf{Cấu hình chính (fit trong fold training)} & \textbf{Dòng/fold} & \textbf{ROC-AUC} & \textbf{Brier} & \textbf{ECE} \\
 \hline
 \texttt{none} & Không điều chỉnh (đối chứng) & 196.806 & 0,77836 $\pm$ 0,00178 & \textbf{0,06654} & \textbf{0,00434} \\
 \texttt{class\_weight} & $w_1 = n_{\text{neg}}/n_{\text{pos}} \approx 11{,}39$, $w_0 = 1{,}0$ & 196.806 & \textbf{0,77920 $\pm$ 0,00120} & 0,17736 & 0,29946 \\
-\texttt{undersample} & \texttt{RandomUnderSampler(sampling\_strategy=0,5, seed=42)} & 47.664 & 0,77753 $\pm$ 0,00206 & 0,11842 & 0,19753 \\
-\texttt{smotenc} & \texttt{SMOTENC(sampling\_strategy=0,5, k\_neighbors=5, seed=42)} + điền median/mode & 271.377 & 0,69120 $\pm$ 0,00960 & 0,10348 & 0,12574 \\
+\texttt{undersample} & \texttt{RandomUnderSampler} (\texttt{sampling\_strategy=0,5}, \texttt{seed=42}) & 47.664 & 0,77753 $\pm$ 0,00206 & 0,11842 & 0,19753 \\
+\texttt{smotenc} & \texttt{SMOTENC} (\texttt{sampling\_strategy=0,5}, \texttt{k\_neighbors=5}, \texttt{seed=42}) + điền median/mode & 271.377 & 0,69120 $\pm$ 0,00960 & 0,10348 & 0,12574 \\
 \hline
 \end{tabular}
 \end{table}
@@ -91,6 +93,7 @@ Trên tập 180 biến \texttt{plus\_installments} với LightGBM mặc định,
 \caption{So sánh bốn biến thể xử lý mất cân bằng lớp (E3)}
 \label{tab:imbalance}
 \scriptsize
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{lrrrrrrrrr}
 \hline
 \textbf{Biến thể} & \textbf{Dòng fit/fold} & \textbf{ROC-AUC} & \textbf{$\Delta$AUC} & \textbf{KS} & \textbf{PR-AUC} & \textbf{Brier} & \textbf{ECE} & \textbf{F1@0,5} & \textbf{Fit (s/fold)} \\
@@ -100,7 +103,7 @@ Trên tập 180 biến \texttt{plus\_installments} với LightGBM mặc định,
 \texttt{undersample} & 47.664 & 0,77753 $\pm$ 0,00206 & -0,00083 & 0,41965 & 0,26539 & 0,11842 & 0,19753 & 0,3258 & 1,49 \\
 \texttt{smotenc} & 271.377 & 0,69120 $\pm$ 0,00960 & -0,08716 & 0,28358 & 0,15595 & 0,10348 & 0,12574 & 0,1969 & 45,64 \\
 \hline
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 Phương án \texttt{class\_weight} được chọn cho E4--E7 vì đạt ROC-AUC cao nhất, giảm phương sai giữa các fold (std 0,00120), giữ trọn 100\% quan sát huấn luyện thay vì loại bỏ 76\% dữ liệu như \texttt{undersample}. Tuy nhiên, mức tăng +0,00084 AUC chỉ bằng khoảng 0,5 độ lệch chuẩn fold (dương 4/5 fold) nên về năng lực xếp hạng là tương đương \texttt{none}; đổi lại trọng số lớp đẩy xác suất trung bình OOF lên 0,3802 (ECE tăng lên 0,29946), biến bước hiệu chuẩn E6 thành yêu cầu bắt buộc.
@@ -169,8 +172,6 @@ CatBoost &
 \end{tabular}
 \end{table}
 
-\newpage
-
 \textbf{Cải thiện AUC (Bảng~\ref{tab:tuning}):} Dương nhất quán trên cả 15/15 fold - LightGBM tăng 0,77920 $\rightarrow$ \textbf{0,78424} (+0,00504; 4,76 giờ), XGBoost hưởng lợi lớn nhất khi tăng 0,77528 $\rightarrow$ \textbf{0,78717} (+0,01189), CatBoost tăng 0,78259 $\rightarrow$ \textbf{0,78607} (+0,00348).
 
 \textbf{Tốc độ hội tụ (Hình~\ref{fig:optuna}):} Cả ba mô hình đạt trong phạm vi 0,001 so với đỉnh cuối rất sớm (trial 4 với LightGBM, trial 12 với CatBoost, trial 26 với XGBoost), cho thấy ngân sách 20 trial đã đủ thay vì 40 trial.
@@ -182,6 +183,7 @@ CatBoost &
 \caption{So sánh ROC-AUC trước và sau khi tối ưu siêu tham số bằng Optuna TPE (E4)}
 \label{tab:tuning}
 \small
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{lrrrrrrr}
 \hline
 \textbf{Mô hình} & \textbf{Default AUC} & \textbf{Tuned AUC} & \textbf{$\Delta$AUC} & \textbf{Std (5 fold)} & \textbf{Complete / Pruned} & \textbf{Vòng lặp chốt} & \textbf{Thời gian (giờ)} \\
@@ -190,7 +192,7 @@ LightGBM & 0,77920 & \textbf{0,78424} & +0,00504 & 0,00126 & 38 / 2 & 2.000 & 4,
 XGBoost & 0,77528 & \textbf{0,78717} & +0,01189 & 0,00136 & 38 / 2 & 1.998 & 17,49 \\
 CatBoost & 0,78259 & \textbf{0,78607} & +0,00348 & 0,00141 & 37 / 3 & 2.000 & 25,60 \\
 \hline
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{figure}[htbp]
@@ -254,7 +256,7 @@ Bước E6 đánh giá cross-fitted các bộ hiệu chuẩn trực tiếp trên
     \item Ràng buộc đánh giá: \texttt{min\_rows = 2000}, \texttt{ece\_bins = 15}
 \end{itemize}
 
-\textbf{Kết quả E6 trên OOF (Bảng~\ref{tab:e6-cal}, Hình~\ref{fig:e6-reliability}):} Cả Platt và Isotonic xóa sạch sai lệch \texttt{class\_weight} trên ba mô hình cơ sở (Brier 0,166--0,175 $\rightarrow$ 0,0660--0,0662; ECE 0,281--0,297 $\rightarrow$ 0,0032--0,0036; giữ nguyên AUC). Trên \texttt{stacking}, Platt là phép đồng nhất (no-op), còn \textbf{Isotonic} tốt nhất trên cả 3 seed với Brier \textbf{0,06595}, log loss 0,23709 và ECE \textbf{0,00331} (đánh đổi nhẹ ~100 bậc rời rạc làm AUC đọc trực tiếp giảm ~0,0002, khôi phục hoàn toàn khi phá đồng hạng bằng điểm thô). Cặp chốt cuối cùng là \textbf{\texttt{stacking + isotonic}} (seed 42).
+\textbf{Kết quả E6 trên OOF (Bảng~\ref{tab:e6-cal}, Hình~\ref{fig:e6-reliability}):} Cả Platt và Isotonic xóa sạch sai lệch \texttt{class\_weight} trên ba mô hình cơ sở (Brier 0,166-0,175 $\rightarrow$ 0,0660-0,0662; ECE 0,281-0,297 $\rightarrow$ 0,0032-0,0036; giữ nguyên AUC). Trên \texttt{stacking}, Platt là phép đồng nhất (no-op), còn \textbf{Isotonic} tốt nhất trên cả 3 seed với Brier \textbf{0,06595}, log loss 0,23709 và ECE \textbf{0,00331} (đánh đổi nhẹ $\approx$ 100 bậc rời rạc làm AUC đọc trực tiếp giảm ~0,0002, khôi phục hoàn toàn khi phá đồng hạng bằng điểm thô). Cặp chốt cuối cùng là \textbf{\texttt{stacking + isotonic}} (seed 42).
 
 \textbf{Kết quả kiểm định Hold-out (Bảng~\ref{tab:b3-holdout}, Bảng~\ref{tab:b4-delong}, Hình~\ref{fig:holdout-reliability}):} Cặp chốt đạt ROC-AUC \textbf{0,78808}, Gini 0,57616, KS 0,43345, PR-AUC 0,28004, Brier \textbf{0,06572}, ECE \textbf{0,00383} và log loss \textbf{0,23666}; chênh lệch CV--hold-out chỉ +0,00044 AUC và -0,00023 Brier (không overfit vào CV). Tại ngưỡng vận hành 0,2, F1 đạt cực đại 0,3397 (precision 0,2991, recall 0,3932). Kiểm định DeLong trên hold-out xác nhận \texttt{stacking} thắng rõ LightGBM ($p = 9{,}96 \times 10^{-13}$) và CatBoost ($p = 0{,}0040$) nhưng \textbf{hòa với XGBoost} ($\Delta\text{AUC} = +0{,}000124$, $p = 0{,}7307$). \textit{(Ghi chú: \texttt{weighted\_average} tiếp tục trùng khớp với LightGBM trong Bảng~\ref{tab:b3-holdout} nên không lặp lại dòng riêng.)}
 
@@ -342,7 +344,7 @@ Bước cuối cùng giải thích thành viên LightGBM bằng TreeSHAP trên t
     \item Đồng thuận liên mô hình: dùng \texttt{importance\_mean} (seed 42) của ba GBDT từ E5 tại $k \in \{10, 20, 50, 100\}$
 \end{itemize}
 
-\textbf{Kết quả toàn cục (Bảng~\ref{tab:e7-shap-group}, Hình~\ref{fig:e7-shap-summary}, Hình~\ref{fig:e7-shap-dependence}):} \texttt{APP\_EXT\_SOURCE\_MEAN} dẫn đầu (11,62\% tổng $|\text{SHAP}|$), 14 biến đầu nắm 50\% tín hiệu, top-20 nắm 61,6\%, và 20/180 biến đóng góp bằng 0. Nhóm 10 biến tỷ lệ bảng chính cô đặc 22,86\% tín hiệu (2,29\%/biến so với 0,36\%/biến của 120 biến gốc); \texttt{installments} là nhóm bảng phụ mạnh nhất (10,03\%). Chiều tác động của \texttt{APP\_EXT\_SOURCE\_MEAN} (giảm rủi ro) và \texttt{INS\_LAST\_OBSERVED\_PAYMENT\_DELAY\_MAX} (tăng rủi ro tới ~500 ngày) nhất quán với logic tín dụng.
+\textbf{Kết quả toàn cục (Bảng~\ref{tab:e7-shap-group}, Hình~\ref{fig:e7-shap-summary}, Hình~\ref{fig:e7-shap-dependence}):} \texttt{APP\_EXT\_SOURCE\_MEAN} dẫn đầu (11,62\% tổng $|\text{SHAP}|$), 14 biến đầu nắm 50\% tín hiệu, top-20 nắm 61,6\%, và 20/180 biến đóng góp bằng 0. Nhóm 10 biến tỷ lệ bảng chính cô đặc 22,86\% tín hiệu (2,29\%/biến so với 0,36\%/biến của 120 biến gốc); \texttt{installments} là nhóm bảng phụ mạnh nhất (10,03\%). Chiều tác động của \texttt{APP\_EXT\_SOURCE\_MEAN} (giảm rủi ro) và \texttt{INS\_LAST\_OBSERVED\_PAYMENT\_DELAY\_MAX} (tăng rủi ro tới $\approx$ 500 ngày) nhất quán với logic tín dụng.
 
 \textbf{Kết quả cục bộ (Hình~\ref{fig:e7-shap-waterfall}, Bảng~\ref{tab:e7-reasons}):} Giá trị nền trên thang log-odds trọng số là $\phi_0 = -0{,}676$. Quan sát bị từ chối tiêu biểu (ID 164.614, $p = 0{,}9541$) được giải thích qua 5 reason codes tăng rủi ro mạnh nhất gồm \texttt{APP\_EXT\_SOURCE\_MEAN} (0,1148), \texttt{BUREAU\_OVERDUE\_MAX} (413.482,5), \texttt{EXT\_SOURCE\_3} (0,00053), \texttt{APP\_CREDIT\_GOODS\_RATIO} (1,528) và \texttt{BUREAU\_DEBT\_CREDIT\_RATIO\_MEAN\_LOAN} (1,167).
 
@@ -353,7 +355,8 @@ Bước cuối cùng giải thích thành viên LightGBM bằng TreeSHAP trên t
 \caption{Tỷ trọng tín hiệu SHAP toàn cục theo nhóm biến trên 10.000 quan sát hold-out (E7)}
 \label{tab:e7-shap-group}
 \small
-\begin{tabular}{lrrl}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{lrr>{\raggedright\arraybackslash}X}
 \hline
 \textbf{Nhóm biến} & \textbf{Số biến} & \textbf{Tỷ trọng $|\text{SHAP}|$} & \textbf{Biến tiêu biểu trong nhóm} \\
 \hline
@@ -365,7 +368,7 @@ Bước cuối cùng giải thích thành viên LightGBM bằng TreeSHAP trên t
 \texttt{pos} & 6 & 5,16\% & \texttt{POS\_LATEST\_FUTURE\_INSTALLMENTS\_SUM}, \texttt{POS\_N\_MONTHS} \\
 \texttt{credit\_card} & 8 & 3,53\% & \texttt{CC\_LATEST\_BALANCE\_SUM} \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \begin{figure}[htbp]
@@ -384,16 +387,17 @@ Bước cuối cùng giải thích thành viên LightGBM bằng TreeSHAP trên t
 
 \begin{figure}[htbp]
 \centering
-\begin{subfigure}[b]{0.48\linewidth}
+\begin{subfigure}[b]{\linewidth}
 \centering
-\includegraphics[width=\linewidth]{images/E7_shap_waterfall_approved.png}
+\includegraphics[width=0.78\linewidth]{images/E7_shap_waterfall_approved.png}
 \caption{Quan sát được duyệt}
 \label{fig:e7-waterfall-approved}
 \end{subfigure}
-\hfill
-\begin{subfigure}[b]{0.48\linewidth}
+
+\medskip
+\begin{subfigure}[b]{\linewidth}
 \centering
-\includegraphics[width=\linewidth]{images/E7_shap_waterfall_rejected.png}
+\includegraphics[width=0.78\linewidth]{images/E7_shap_waterfall_rejected.png}
 \caption{Quan sát bị từ chối}
 \label{fig:e7-waterfall-rejected}
 \end{subfigure}
@@ -424,6 +428,7 @@ Bước cuối cùng giải thích thành viên LightGBM bằng TreeSHAP trên t
 \caption{Mức độ đồng thuận độ quan trọng biến giữa ba GBDT trên tập E5 (E7)}
 \label{tab:e7-agreement}
 \small
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{llrrrrr}
 \hline
 \textbf{Mô hình A} & \textbf{Mô hình B} & \textbf{Spearman} & \textbf{Jaccard@10} & \textbf{Jaccard@20} & \textbf{Jaccard@50} & \textbf{Jaccard@100} \\
@@ -432,5 +437,5 @@ LightGBM & XGBoost & 0,836 & 0,250 & 0,600 & 0,563 & 0,653 \\
 LightGBM & CatBoost & 0,945 & 0,538 & 0,481 & 0,818 & 0,754 \\
 XGBoost & CatBoost & 0,798 & 0,176 & 0,379 & 0,538 & 0,613 \\
 \hline
-\end{tabular}
+\end{tabular}}
 \end{table}

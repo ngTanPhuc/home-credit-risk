@@ -1,11 +1,45 @@
 \appendix
 \section{Cấu hình và lệnh tái lập}
 
+\subsection*{Môi trường}
+Môi trường được quản lý bằng \texttt{uv} với Python 3.14.4. Các phiên bản thư viện được khóa trong \texttt{uv.lock}, gồm LightGBM 4.7.0, XGBoost 3.4.1, CatBoost 1.2.10, scikit-learn 1.9.1, Optuna 5.0.0, SHAP 0.54.1, imbalanced-learn 0.14.2, NumPy 2.5.4, pandas 3.1.1 và MLflow 3.18.0.
+
 \subsection*{Lệnh thực nghiệm}
-% TODO: Bổ sung các lệnh chạy từ thư mục gốc dự án, kèm môi trường và phiên bản thư viện cần thiết.
-\begin{verbatim}
-TODO: command(s) to reproduce experiments E1--E7
-\end{verbatim}
+Dữ liệu được tạo bằng cách chạy lần lượt bốn notebook từ \texttt{01} đến \texttt{04} trong thư mục \texttt{notebooks/}. Các lệnh sau được chạy từ thư mục gốc của dự án. Lệnh đánh giá hold-out chỉ được chạy một lần, sau khi đã chốt mô hình và bộ hiệu chuẩn.
+
+\begin{lstlisting}[language=bash, numbers=none, basicstyle=\fontsize{9}{11}\ttfamily]
+uv sync
+
+# E1: baseline
+uv run python -m src.cv.runner \
+    --config configs/experiments/E1_baseline.yaml
+# E2: feature-group ablation
+uv run python -m src.evaluation.ablation \
+    --config configs/experiments/E2_ablation.yaml
+# E3: imbalance handling
+uv run python -m src.evaluation.imbalance_comparison \
+    --config configs/experiments/E3_imbalance.yaml
+# E4: Optuna tuning
+uv run python -m src.tuning.optuna_search \
+    --config configs/experiments/E4_tuning.yaml
+# E5: model comparison and ensembles
+uv run python -m src.evaluation.model_comparison \
+    --config configs/experiments/E5_models.yaml
+# E6: calibration on out-of-fold predictions
+uv run python -m src.evaluation.calibration_eval \
+    --config configs/experiments/E6_calibration.yaml
+# Final hold-out evaluation (run once)
+uv run python -m src.evaluation.holdout \
+    --config configs/experiments/holdout_final.yaml --confirm-final
+# E7: SHAP analysis and model agreement
+uv run python -m src.explain.shap_analysis \
+    --config configs/experiments/E7_explain.yaml
+uv run python -m src.explain.agreement \
+    --config configs/experiments/E7_explain.yaml
+# Kaggle submission
+uv run python -m src.evaluation.submit \
+    --config configs/experiments/holdout_final.yaml --save-model
+\end{lstlisting}
 
 \subsection*{Siêu tham số tốt nhất}
-% TODO: Ghi cấu hình tốt nhất theo từng mô hình/thí nghiệm; không điền giá trị khi chưa có kết quả tuning.
+Bộ siêu tham số tốt nhất của LightGBM, XGBoost và CatBoost được trình bày tại Bảng~\ref{tab:e4-best-params}. Mô hình cuối cùng là \texttt{stacking + isotonic} (\texttt{seed = 42}), sử dụng \texttt{class\_weight} trên tập 180 biến \texttt{plus\_installments}.

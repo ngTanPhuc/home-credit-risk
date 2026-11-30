@@ -3,7 +3,7 @@
 
 \subsection{Tổng quan kiến trúc thực nghiệm}
 \label{subsec:exp-arch}
-Trên bộ dữ liệu đã đóng gói cố định ở chuẩn \texttt{datasets\_v1} (246.008 quan sát tập development \texttt{train.parquet} chia sẵn 5-fold stratified CV với \texttt{split\_seed = 42}, và 61.503 quan sát hold-out \texttt{val.parquet} bị khóa hoàn toàn), giai đoạn mô hình hóa được tổ chức thành chuỗi bảy thí nghiệm tuần tự E1-E7 (Bảng~\ref{tab:exp-pipeline}). Tại mỗi bước, hệ thống chỉ thay đổi một trục thử nghiệm trên cùng bộ fold và thước đo đánh giá; mọi phép biến đổi có học tham số đều chỉ được fit trên phần huấn luyện hoặc dự đoán out-of-fold (OOF) của các fold còn lại, và quyết định tối ưu ở bước trước được cố định làm đầu vào cho các bước kế tiếp.
+Trên bộ dữ liệu đã đóng gói cố định ở chuẩn \texttt{datasets\_v1} (246.008 quan sát tập development \texttt{train.parquet} chia sẵn 5-fold stratified CV với \texttt{split\_seed = 42}, và 61.503 quan sát hold-out \texttt{val.parquet} bị khóa hoàn toàn), giai đoạn mô hình hóa được tổ chức thành chuỗi bảy thí nghiệm tuần tự E1--E7 (Bảng~\ref{tab:exp-pipeline}). Tại mỗi bước, hệ thống chỉ thay đổi một trục thử nghiệm trên cùng bộ fold và thước đo đánh giá; mọi phép biến đổi có học tham số đều chỉ được fit trên phần huấn luyện hoặc dự đoán out-of-fold (OOF) của các fold còn lại, và quyết định tối ưu ở bước trước được cố định làm đầu vào cho các bước kế tiếp.
 
 \begin{table}[htbp]
 \centering
@@ -11,6 +11,7 @@ Trên bộ dữ liệu đã đóng gói cố định ở chuẩn \texttt{dataset
 \label{tab:exp-pipeline}
 \small
 \renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{
     >{\raggedright\arraybackslash}p{0.07\linewidth}
     >{\raggedright\arraybackslash}p{0.20\linewidth}
@@ -34,7 +35,7 @@ E7 & \texttt{plus\_installments} & LightGBM + 3 GBDT (E5) & TreeSHAP (10.000 m�
 
 \subsection{Ba mô hình}
 \label{subsec:three-models}
-Ba mô hình GBDT đã giới thiệu ở Mục~\ref{sec:related} được triển khai qua giao diện thống nhất \texttt{BaseModel} nhằm bảo đảm dùng chung phân chia fold, vector \texttt{sample\_weight} và cô lập hoàn toàn quá trình xử lý 16 biến phân loại bên trong hàm \texttt{fit} của từng fold:
+Ba mô hình GBDT đã giới thiệu ở Mục~\ref{sec:related} được triển khai qua abstract base class thống nhất \texttt{BaseModel} nhằm bảo đảm dùng chung phân chia fold, vector \texttt{sample\_weight} và cô lập hoàn toàn quá trình xử lý 16 biến phân loại bên trong hàm \texttt{fit} của từng fold:
 \begin{itemize}
     \item \textbf{LightGBM:} Thiết lập \texttt{objective = binary}, \texttt{deterministic = true}, \texttt{force\_col\_wise = true}; từ điển hạng mục \texttt{category} được cố định duy nhất từ phần training của từng fold.
     \item \textbf{XGBoost:} Thiết lập \texttt{tree\_method = hist}, \texttt{objective = binary:logistic}; áp dụng \textbf{out-of-fold target encoding} bằng nested 5-fold stratified (\texttt{smoothing = 10.0}) ngay trong phần training của từng fold, còn hạng mục lạ hoặc thiếu khi suy luận rơi về xác suất tiên nghiệm (prior) của fold training.

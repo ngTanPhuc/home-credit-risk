@@ -1,55 +1,5 @@
 \section*{LỜI MỞ ĐẦU}
 
-Trong lĩnh vực tài chính - ngân hàng, tín dụng đóng vai trò 
-quan trọng trong việc đáp ứng nhu cầu vốn của cá nhân và doanh 
-nghiệp, đồng thời thúc đẩy sự phát triển của nền kinh tế. 
-Tuy nhiên, hoạt động cấp tín dụng luôn đi kèm với những rủi ro 
-phát sinh từ khả năng không thực hiện đầy đủ nghĩa vụ trả nợ 
-của khách hàng. Việc đánh giá chính xác rủi ro tín dụng không 
-chỉ giúp các tổ chức tài chính giảm thiểu tổn thất mà còn góp 
-phần nâng cao khả năng tiếp cận các dịch vụ tài chính của 
-khách hàng. Vì vậy, chấm điểm tín dụng (Credit Scoring) đã 
-trở thành một trong những bài toán quan trọng của thống kê 
-ứng dụng và học máy trong lĩnh vực tài chính
-\cite{thomas2000_credit_scoring,hand1997_credit_scoring}.
+Tín dụng là kênh cung ứng vốn quan trọng cho cá nhân và doanh nghiệp, nhưng mỗi khoản vay đều đi kèm khả năng người vay không trả được nợ. Đánh giá sai rủi ro gây thiệt hại theo cả hai chiều: tổ chức tài chính chịu tổn thất khi chấp nhận hồ sơ xấu, còn những khách hàng có khả năng trả nợ nhưng thiếu lịch sử tín dụng lại bị từ chối. Vì vậy, chấm điểm tín dụng (credit scoring) từ lâu đã là một bài toán trọng tâm của thống kê ứng dụng và học máy trong lĩnh vực tài chính \cite{thomas2000_credit_scoring,hand1997_credit_scoring}. Chất lượng của một hệ thống chấm điểm không chỉ do thuật toán quyết định. Dữ liệu tín dụng thường nằm rải rác trên nhiều nguồn, chứa nhiều giá trị khuyết và bất thường, trong khi hồ sơ vỡ nợ chỉ chiếm một phần nhỏ. Một mô hình xếp hạng tốt cũng chưa đủ: xác suất dự đoán phải phản ánh đúng tần suất vỡ nợ thực tế, và kết quả chấm điểm phải giải thích được. Xuất phát từ bối cảnh đó, nhóm chọn bộ dữ liệu Home Credit Default Risk do Home Credit công bố trên nền tảng Kaggle \cite{homecredit2018_dataset} làm đối tượng thực nghiệm. Bộ dữ liệu gồm 307.511 hồ sơ vay có nhãn, tổ chức thành bảy bảng quan hệ, với tỷ lệ vỡ nợ 8,07\%, và phản ánh khá đầy đủ những khó khăn nêu trên.
 
-Cùng với sự phát triển của khoa học dữ liệu và trí tuệ nhân tạo, 
-các phương pháp học máy ngày càng được ứng dụng rộng rãi trong 
-việc phân tích thông tin khách hàng, khai thác lịch sử tín dụng 
-và dự đoán khả năng gặp khó khăn trong quá trình trả nợ. 
-Tuy nhiên, hiệu quả của một hệ thống chấm điểm tín dụng không 
-chỉ phụ thuộc vào thuật toán được sử dụng mà còn chịu ảnh hưởng 
-đáng kể từ chất lượng dữ liệu, phương pháp tiền xử lý và khả 
-năng khai thác thông tin từ các nguồn dữ liệu khác nhau.
-
-Xuất phát từ bối cảnh đó, nhóm lựa chọn bộ dữ liệu 
-\textit{Home Credit Default Risk}, được công bố bởi Home Credit 
-trên nền tảng Kaggle \cite{homecredit2018_dataset}, làm đối tượng 
-nghiên cứu và thực nghiệm. Bộ dữ liệu phản ánh nhiều thách thức 
-thường gặp trong các bài toán khoa học dữ liệu thực tế, bao gồm 
-cấu trúc dữ liệu đa bảng, giá trị khuyết, giá trị bất thường, 
-sự mất cân bằng giữa các lớp và sự khác biệt về phân phối giữa 
-tập huấn luyện và tập kiểm thử. Những đặc điểm này đặt ra yêu cầu 
-xây dựng một quy trình xử lý dữ liệu có hệ thống trước khi đưa 
-dữ liệu vào các mô hình dự đoán.
-
-Trọng tâm là nghiên cứu và đánh giá vai trò của 
-phân tích khám phá dữ liệu (Exploratory Data Analysis), tiền 
-xử lý dữ liệu (Data Preprocessing) và kỹ thuật xây dựng đặc 
-trưng (Feature Engineering) trong bài toán chấm điểm rủi ro 
-tín dụng. Trên cơ sở đó, nhóm tiến hành xây dựng, thực nghiệm 
-và so sánh các phương pháp từ mô hình chấm điểm tín dụng truyền 
-thống, các mô hình học máy dựa trên cây quyết định đến các kiến 
-trúc học sâu dành cho dữ liệu dạng bảng. Bên cạnh khả năng dự 
-đoán, nhóm cũng xem xét các khía cạnh như tối ưu hóa siêu 
-tham số, hiệu chỉnh xác suất và khả năng giải thích mô hình.
-
-Thông qua một quy trình thực nghiệm nhất quán, nhóm hướng 
-đến việc xác định mức độ đóng góp của từng công đoạn xử lý 
-dữ liệu, đánh giá giá trị của từng nguồn thông tin và phân 
-tích sự phù hợp của các phương pháp học máy đối với bài toán 
-nghiên cứu. Mục tiêu cuối cùng không chỉ là xây dựng một mô 
-hình có hiệu năng dự đoán tốt mà còn là hình thành một quy 
-trình khoa học dữ liệu có tính hệ thống, minh bạch và khả 
-năng tái lập, từ đó rút ra những nhận định có cơ sở thực nghiệm 
-cho bài toán chấm điểm rủi ro tín dụng.
+Báo cáo trình bày một quy trình hoàn chỉnh, từ phân tích khám phá, làm sạch dữ liệu và xây dựng đặc trưng đến huấn luyện, hiệu chuẩn và giải thích mô hình. Trên bộ dữ liệu 180 đặc trưng tổng hợp từ các bảng, nhóm khảo sát ba mô hình gradient boosting là LightGBM, XGBoost và CatBoost cùng các phương án kết hợp chúng, thông qua bảy thí nghiệm E1--E7. Các thí nghiệm trả lời bốn câu hỏi: các bảng lịch sử đóng góp thêm bao nhiêu so với bảng hồ sơ chính; kỹ thuật xử lý mất cân bằng lớp và chiến lược tinh chỉnh siêu tham số nào phù hợp; ba mô hình và ensemble khác nhau ra sao về khả năng phân biệt và chất lượng xác suất; và các mô hình có thống nhất về những đặc trưng quan trọng nhất hay không. Cách chia dữ liệu được cố định trước khi huấn luyện: 80\% dùng để phát triển với đánh giá chéo 5 phần, 20\% còn lại là tập hold-out chỉ được đọc nhãn đúng một lần ở bước đánh giá cuối. Mô hình được chốt, gồm stacking kết hợp hiệu chuẩn isotonic, đạt ROC-AUC 0,788 trên tập hold-out và 0,786 trên bảng xếp hạng private của Kaggle. Mục tiêu của báo cáo không dừng ở một mô hình có hiệu năng tốt, mà là một quy trình có hệ thống, minh bạch và tái lập được, trong đó mỗi nhận định đều có số liệu thực nghiệm đi kèm.

@@ -38,7 +38,7 @@ XGBoost (Extreme Gradient Boosting)~\cite{chen2016_xgboost} xây dựng chuỗi 
 Nhờ phát triển cân bằng theo từng tầng, XGBoost cho phép kiểm soát trực tiếp độ phức tạp cây thông qua độ sâu tối đa (\texttt{max\_depth}), từ đó giữ variance thấp hơn nhưng có bias cao hơn so với chiến lược tách theo lá ở cùng số lượng nút lá. Tuy nhiên, cách mở rộng toàn tầng khiến tốc độ huấn luyện của XGBoost chậm hơn LightGBM trên dữ liệu quy mô lớn; đồng thời mô hình khá nhạy với cấu hình siêu tham số và dễ bị overfitting nếu không điều chuẩn kỹ các tham số như \texttt{reg\_alpha} (L1), \texttt{reg\_lambda} (L2), \texttt{min\_child\_weight} và \texttt{learning\_rate}. Việc đưa XGBoost vào thực nghiệm cung cấp đại diện chuẩn mực cho họ GBDT level-wise có điều chuẩn bậc hai mạnh mẽ, tạo đối trọng trực tiếp với LightGBM và CatBoost trên cùng tập 180 biến cố định, đồng thời đóng vai trò thành viên nòng cốt trong nhánh ensemble ở thí nghiệm E5.
 
 \subsubsection{CatBoost}
-CatBoost~\cite{prokhorenkova2018_catboost} tạo nên sự khác biệt rõ rệt nhờ sử dụng cấu trúc \textbf{cây quyết định đối xứng (oblivious trees / symmetric trees)}, minh họa ở Hình~\ref{fig:oblivious-vs-regular}. Trong mỗi cây đối xứng, toàn bộ các nút ở cùng một độ sâu đều sử dụng chung một biến và cùng một ngưỡng cắt, thay vì tách độc lập từng nhánh như cây thông thường. Bên cạnh đó, thuật toán tích hợp sẵn cơ chế tính thống kê đích theo thứ tự (ordered target statistics) cho biến phân loại kết hợp ordered boosting nhằm hạn chế hiện tượng dịch chuyển dự đoán (prediction shift).
+CatBoost~\cite{prokhorenkova2018_catboost} tạo nên sự khác biệt rõ rệt nhờ sử dụng cấu trúc \textbf{cây quyết định đối xứng (oblivious trees / symmetric trees)}, minh họa ở Hình~\ref{fig:oblivious-vs-regular}. Trong mỗi cây đối xứng, toàn bộ các nút ở cùng một độ sâu đều sử dụng chung một biến và cùng một ngưỡng cắt, thay vì tách độc lập từng nhánh như cây thông thường.
 
 \begin{figure}[htbp]
 \centering
@@ -144,7 +144,7 @@ Bên cạnh độ đo chính \textbf{ROC-AUC} đã được định nghĩa ở M
         \mathrm{Precision} = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FP}}, \qquad \mathrm{Recall} = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FN}}, \qquad \mathrm{F1} = \frac{2 \cdot \mathrm{Precision} \cdot \mathrm{Recall}}{\mathrm{Precision} + \mathrm{Recall}}.
     \end{equation*}
     \item \textbf{Hướng tối ưu:} Càng cao càng tốt (cân bằng đánh đổi giữa Precision và Recall tùy bài toán).
-    \item \textbf{Vai trò:} Xác định điểm vận hành thực tế sau calibration, do với tỷ lệ vỡ nợ nền ~8,07\%, ngưỡng mặc định $0{,}5$ thường cho Recall rất thấp.
+    \item \textbf{Vai trò:} Xác định điểm vận hành thực tế sau calibration, do với tỷ lệ vỡ nợ trong dataset là $\approx$ 8,07\%, ngưỡng mặc định $0{,}5$ thường cho Recall rất thấp.
 \end{itemize}
 
 \subsubsection{Kiểm định DeLong}
